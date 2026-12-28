@@ -1,0 +1,46 @@
+[
+  {
+    "id": "sch-01",
+    "name": "National Merit & STEM Scholars Grant",
+    "amount_per_year": 2500,
+    "currency": "USD",
+    "min_gpa_percent": 85,
+    "max_family_income": 60000,
+    "fields": ["STEM", "Computer Science", "Engineering", "All"],
+    "deadline": "2027-03-15",
+    "summary": "Need-and-merit grant for incoming undergraduate STEM students."
+  },
+  {
+    "id": "sch-02",
+    "name": "First-Generation College Access Award",
+    "amount_per_year": 3000,
+    "currency": "USD",
+    "min_gpa_percent": 75,
+    "max_family_income": 45000,
+    "fields": ["All"],
+    "deadline": "2027-04-01",
+    "summary": "Supports first-generation college applicants from lower-income households."
+  },
+  {
+    "id": "sch-03",
+    "name": "Future Women & Youth in Tech Fellowship",
+    "amount_per_year": 2000,
+    "currency": "USD",
+    "min_gpa_percent": 80,
+    "max_family_income": 80000,
+    "fields": ["Computer Science", "AI", "Data Science"],
+    "deadline": "2027-02-28",
+    "summary": "Awarded to high school seniors building community-focused software."
+  },
+  {
+    "id": "sch-04",
+    "name": "Community Impact & Civic Leadership Bursary",
+    "amount_per_year": 1500,
+    "currency": "USD",
+    "min_gpa_percent": 70,
+    "max_family_income": 100000,
+    "fields": ["All"],
+    "deadline": "2027-05-10",
+    "summary": "Recognizes students with documented school or neighborhood volunteering."
+  }
+]
