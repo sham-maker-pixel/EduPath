@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPath — Student Education Finance & Scholarship Planner</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-5xl mx-auto p-6">
+    <header class="mb-8 border-b border-slate-800 pb-4 flex justify-between items-center">
+      <div>
+        <h1 class="text-3xl font-bold text-indigo-400">EduPath</h1>
+        <p class="text-slate-400 text-sm">True 4-Year College Cost, Scholarship Matcher & Loan ROI Simulator</p>
+      </div>
+      <span class="text-xs bg-indigo-950 text-indigo-300 border border-indigo-700 px-3 py-1 rounded-full">
+        Cosmo Hacks 2026 • Middle/High School
+      </span>
+    </header>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- Input & What-If Sliders -->
+      <div class="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-4">
+        <h2 class="font-semibold text-lg text-white">1. Student & Cost Profile</h2>
+        <div>
+          <label class="text-xs text-slate-400">Intended Major</label>
+          <select id="field" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm">
+            <option value="Computer Science">Computer Science</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Data Science">Data Science</option>
+            <option value="All">Other / Undecided</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs text-slate-400">GPA (%)</label>
+            <input id="gpa" type="number" value="88" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Family Income ($)</label>
+            <input id="income" type="number" value="35000" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Annual Tuition ($): <span id="tuitionVal" class="text-indigo-400 font-bold">12000</span></label>
+          <input id="tuition" type="range" min="1000" max="50000" step="500" value="12000" class="w-full accent-indigo-500" oninput="tuitionVal.innerText=this.value" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Annual Living/Hostel ($): <span id="livingVal" class="text-indigo-400 font-bold">6000</span></label>
+          <input id="living" type="range" min="1000" max="25000" step="500" value="6000" class="w-full accent-indigo-500" oninput="livingVal.innerText=this.value" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">What-If Annual Scholarship ($): <span id="scholVal" class="text-emerald-400 font-bold">2500</span></label>
+          <input id="scholarship" type="range" min="0" max="30000" step="500" value="2500" class="w-full accent-emerald-500" oninput="scholVal.innerText=this.value" />
+        </div>
+        <button onclick="runSimulation()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition">
+          Simulate & Match Aid
+        </button>
+      </div>
+
+      <!-- Results & Chart -->
+      <div class="md:col-span-2 space-y-6">
+        <div class="grid grid-cols-3 gap-4">
+          <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+            <p class="text-xs text-slate-400">4-Year Net Funding Gap</p>
+            <p id="gapMetric" class="text-2xl font-bold text-rose-400 mt-1">$46,000</p>
+          </div>
+          <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+            <p class="text-xs text-slate-400">Est. Monthly Loan EMI</p>
+            <p id="emiMetric" class="text-2xl font-bold text-amber-400 mt-1">$728</p>
+          </div>
+          <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+            <p class="text-xs text-slate-400">Debt-to-Income Ratio</p>
+            <p id="dtiMetric" class="text-2xl font-bold text-emerald-400 mt-1">19.4%</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
+          <h3 class="text-sm font-semibold text-slate-300 mb-3">Annual Gross Cost vs. Net Out-of-Pocket</h3>
+          <canvas id="costChart" height="110"></canvas>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
+            <h3 class="text-sm font-semibold text-emerald-400 mb-2">Matched Scholarships</h3>
+            <ul id="scholarshipList" class="space-y-2 text-xs text-slate-300"></ul>
+          </div>
+          <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
+            <h3 class="text-sm font-semibold text-indigo-400 mb-2">Gemini AI Strategy</h3>
+            <div id="aiAdvice" class="text-xs text-slate-300 whitespace-pre-line leading-relaxed">Click "Simulate & Match Aid" to run analysis.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let chart;
+    async function runSimulation() {
+      const payload = {
+        field_of_study: document.getElementById('field').value,
+        gpa_percent: parseFloat(document.getElementById('gpa').value),
+        family_income: parseFloat(document.getElementById('income').value),
+        annual_tuition: parseFloat(document.getElementById('tuition').value),
+        annual_living: parseFloat(document.getElementById('living').value),
+        scholarship_amount: parseFloat(document.getElementById('scholarship').value),
+        annual_family_support: 4000,
+        expected_starting_salary: 45000
+      };
+
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      const f = data.financials;
+
+      document.getElementById('gapMetric').innerText = `$${f.net_funding_gap.toLocaleString()}`;
+      document.getElementById('emiMetric').innerText = `$${f.monthly_emi.toLocaleString()}`;
+      document.getElementById('dtiMetric').innerText = `${f.debt_to_income_ratio}%`;
+      document.getElementById('aiAdvice').innerText = data.ai_advice;
+
+      const list = document.getElementById('scholarshipList');
+      list.innerHTML = data.matched_scholarships.length
+        ? data.matched_scholarships.map(s => `<li class="p-2 bg-slate-800 rounded"><strong>${s.name}</strong> ($${s.amount_per_year}/yr)<br><span class="text-slate-400">${s.summary}</span></li>`).join('')
+        : '<li class="text-slate-400">No exact matches — adjust GPA or income filters.</li>';
+
+      const ctx = document.getElementById('costChart').getContext('2d');
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: f.yearly_breakdown.map(y => y.year),
+          datasets: [
+            { label: 'Gross Cost ($)', data: f.yearly_breakdown.map(y => y.gross_cost), backgroundColor: '#6366f1' },
+            { label: 'Net Out-of-Pocket ($)', data: f.yearly_breakdown.map(y => y.net_out_of_pocket), backgroundColor: '#10b981' }
+          ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+    }
+    window.onload = runSimulation;
+  </script>
+</body>
+</html>
