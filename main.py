@@ -1,11 +1,10 @@
 import json
 import os
 from pathlib import Path
-from typing import List
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from google import genai
 from finance_engine import calculate_education_plan
 
@@ -19,16 +18,42 @@ with open(BASE_DIR / "scholarships.json", "r", encoding="utf-8") as f:
 class PlanRequest(BaseModel):
     student_name: str = "Student"
     field_of_study: str = "Computer Science"
-    gpa_percent: float = 85.0
-    family_income: float = 35000.0
-    annual_tuition: float = 12000.0
-    annual_living: float = 6000.0
-    annual_family_support: float = 4000.0
-    scholarship_amount: float = 2000.0
-    degree_years: int = 4
-    loan_interest_rate: float = 8.5
-    loan_tenure_years: int = 7
-    expected_starting_salary: float = 45000.0
+    student_country: str = "OTHER"
+    student_gender: str = "any"
+    gpa_percent: float = Field(default=85.0, ge=0, le=100)
+    family_income: float = Field(default=35000.0, ge=0)
+    annual_tuition: float = Field(default=12000.0, ge=0)
+    annual_living: float = Field(default=6000.0, ge=0)
+    annual_family_support: float = Field(default=4000.0, ge=0)
+    scholarship_amount: float = Field(default=2000.0, ge=0)
+    degree_years: int = Field(default=4, ge=1, le=10)
+    loan_interest_rate: float = Field(default=8.5, ge=0, le=50)
+    loan_tenure_years: int = Field(default=7, ge=1, le=40)
+    expected_starting_salary: float = Field(default=45000.0, ge=0)
+
+
+USD_INR_RATE = 83.5
+
+
+def _matches_scholarship(scholarship: dict, req: PlanRequest) -> bool:
+    if scholarship["eligible_countries"] != ["*"] and req.student_country not in scholarship["eligible_countries"]:
+        return False
+    if "any" not in scholarship["eligible_genders"] and req.student_gender not in scholarship["eligible_genders"]:
+        return False
+    minimum_gpa = scholarship["min_gpa_percent"]
+    if minimum_gpa is not None and req.gpa_percent < minimum_gpa:
+        return False
+    maximum_income = scholarship["max_family_income"]
+    if maximum_income is not None:
+        income = req.family_income
+        if scholarship["income_currency"] == "INR":
+            income *= USD_INR_RATE
+        if income > maximum_income:
+            return False
+    fields = scholarship["fields"]
+    if "All" not in fields and req.field_of_study not in fields:
+        return False
+    return req.field_of_study not in scholarship["field_exclusions"]
 
 @app.get("/", response_class=HTMLResponse)
 def serve_ui():
@@ -51,9 +76,7 @@ def analyze_plan(req: PlanRequest):
     # 2. Deterministic eligibility filter
     matched = [
         s for s in SCHOLARSHIPS
-        if req.gpa_percent >= s["min_gpa_percent"]
-        and req.family_income <= s["max_family_income"]
-        and (req.field_of_study in s["fields"] or "All" in s["fields"])
+        if _matches_scholarship(s, req)
     ]
 
     # 3. Gemini AI personalized action plan (with graceful fallback if API key is unset)

@@ -10,6 +10,15 @@ def calculate_education_plan(
     loan_tenure_years: int = 7,
     expected_starting_salary: float = 600000.0
 ) -> Dict[str, Any]:
+    if annual_tuition < 0 or annual_living < 0 or annual_family_support < 0 or scholarship_amount < 0:
+        raise ValueError("Costs, support, and scholarship amounts must be non-negative.")
+    if degree_years < 1:
+        raise ValueError("Degree duration must be at least one year.")
+    if loan_interest_rate < 0 or loan_tenure_years < 1:
+        raise ValueError("Loan interest rate must be non-negative and tenure must be at least one year.")
+    if expected_starting_salary < 0:
+        raise ValueError("Expected starting salary must be non-negative.")
+
     gross_total_cost = (annual_tuition + annual_living) * degree_years
     total_aid_and_support = (annual_family_support + scholarship_amount) * degree_years
     net_funding_gap = max(0.0, gross_total_cost - total_aid_and_support)

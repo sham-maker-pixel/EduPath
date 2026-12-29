@@ -4,144 +4,436 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EduPath — Student Education Finance & Scholarship Planner</title>
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
-  <div class="max-w-5xl mx-auto p-6">
-    <header class="mb-8 border-b border-slate-800 pb-4 flex justify-between items-center">
+  <main class="max-w-5xl mx-auto p-6">
+    <header class="mb-8 border-b border-slate-800 pb-4 flex flex-wrap gap-4 justify-between items-center">
       <div>
         <h1 class="text-3xl font-bold text-indigo-400">EduPath</h1>
-        <p class="text-slate-400 text-sm">True 4-Year College Cost, Scholarship Matcher & Loan ROI Simulator</p>
+        <p class="text-slate-400 text-sm">College cost planner, scholarship matcher & loan simulator</p>
       </div>
-      <span class="text-xs bg-indigo-950 text-indigo-300 border border-indigo-700 px-3 py-1 rounded-full">
-        Cosmo Hacks 2026 • Middle/High School
-      </span>
+      <div class="flex items-center gap-3">
+        <span class="text-xs bg-indigo-950 text-indigo-300 border border-indigo-700 px-3 py-1 rounded-full">Currency</span>
+        <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden" role="group" aria-label="Display currency">
+          <button id="usdToggle" type="button" class="px-3 py-2 text-sm bg-indigo-600" aria-pressed="true">USD ($)</button>
+          <button id="inrToggle" type="button" class="px-3 py-2 text-sm bg-slate-800" aria-pressed="false">INR (₹)</button>
+        </div>
+      </div>
     </header>
 
     <div class="grid md:grid-cols-3 gap-6">
-      <!-- Input & What-If Sliders -->
-      <div class="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-4">
+      <form id="planForm" class="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-4">
         <h2 class="font-semibold text-lg text-white">1. Student & Cost Profile</h2>
         <div>
-          <label class="text-xs text-slate-400">Intended Major</label>
+          <label for="country" class="text-xs text-slate-400">Citizenship</label>
+          <select id="country" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm">
+            <option value="OTHER">Outside India</option>
+            <option value="IN">India</option>
+          </select>
+        </div>
+        <div>
+          <label for="gender" class="text-xs text-slate-400">Gender eligibility (optional)</label>
+          <select id="gender" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm">
+            <option value="any">Not specified</option>
+            <option value="woman">Woman</option>
+            <option value="man">Man</option>
+          </select>
+        </div>
+        <div>
+          <label for="field" class="text-xs text-slate-400">Intended field</label>
           <select id="field" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm">
             <option value="Computer Science">Computer Science</option>
             <option value="Engineering">Engineering</option>
             <option value="Data Science">Data Science</option>
-            <option value="All">Other / Undecided</option>
+            <option value="Science">Natural / Physical Sciences</option>
+            <option value="Medicine">Medicine / Health</option>
+            <option value="Law">Law</option>
+            <option value="Architecture">Architecture</option>
+            <option value="Business">Business</option>
+            <option value="Arts and Humanities">Arts / Humanities</option>
+            <option value="Social Sciences">Social Sciences</option>
+            <option value="Other">Other / Undecided</option>
           </select>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="text-xs text-slate-400">GPA (%)</label>
-            <input id="gpa" type="number" value="88" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm" />
+            <label for="gpa" class="text-xs text-slate-400">GPA / marks (%)</label>
+            <input id="gpa" type="number" min="0" max="100" step="0.1" value="88" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm" />
           </div>
           <div>
-            <label class="text-xs text-slate-400">Family Income ($)</label>
-            <input id="income" type="number" value="35000" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm" />
+            <label for="income" class="text-xs text-slate-400">Family income (<span class="currency-symbol">$</span>/yr)</label>
+            <input id="income" type="number" min="0" step="100" value="35000" class="currency-input w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm" />
           </div>
         </div>
         <div>
-          <label class="text-xs text-slate-400">Annual Tuition ($): <span id="tuitionVal" class="text-indigo-400 font-bold">12000</span></label>
-          <input id="tuition" type="range" min="1000" max="50000" step="500" value="12000" class="w-full accent-indigo-500" oninput="tuitionVal.innerText=this.value" />
+          <label for="tuition" class="text-xs text-slate-400">Annual tuition (<span class="currency-symbol">$</span>): <span id="tuitionVal" class="text-indigo-400 font-bold"></span></label>
+          <input id="tuition" type="range" min="1000" max="50000" step="500" value="12000" class="currency-input w-full accent-indigo-500" />
         </div>
         <div>
-          <label class="text-xs text-slate-400">Annual Living/Hostel ($): <span id="livingVal" class="text-indigo-400 font-bold">6000</span></label>
-          <input id="living" type="range" min="1000" max="25000" step="500" value="6000" class="w-full accent-indigo-500" oninput="livingVal.innerText=this.value" />
+          <label for="living" class="text-xs text-slate-400">Annual living / hostel (<span class="currency-symbol">$</span>): <span id="livingVal" class="text-indigo-400 font-bold"></span></label>
+          <input id="living" type="range" min="1000" max="25000" step="500" value="6000" class="currency-input w-full accent-indigo-500" />
         </div>
         <div>
-          <label class="text-xs text-slate-400">What-If Annual Scholarship ($): <span id="scholVal" class="text-emerald-400 font-bold">2500</span></label>
-          <input id="scholarship" type="range" min="0" max="30000" step="500" value="2500" class="w-full accent-emerald-500" oninput="scholVal.innerText=this.value" />
+          <label for="scholarship" class="text-xs text-slate-400">What-if annual scholarship (<span class="currency-symbol">$</span>): <span id="scholVal" class="text-emerald-400 font-bold"></span></label>
+          <input id="scholarship" type="range" min="0" max="30000" step="500" value="2500" class="currency-input w-full accent-emerald-500" />
         </div>
-        <button onclick="runSimulation()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition">
+        <p class="text-[11px] leading-relaxed text-slate-500">Display conversion uses a fixed estimate of $1 = ₹83.50. Amounts sent to the API and used in calculations are normalized to USD.</p>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition">
           Simulate & Match Aid
         </button>
-      </div>
+        <p id="modeStatus" class="text-xs text-slate-400" role="status" aria-live="polite"></p>
+      </form>
 
-      <!-- Results & Chart -->
-      <div class="md:col-span-2 space-y-6">
-        <div class="grid grid-cols-3 gap-4">
+      <section class="md:col-span-2 space-y-6" aria-label="Analysis results">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
             <p class="text-xs text-slate-400">4-Year Net Funding Gap</p>
-            <p id="gapMetric" class="text-2xl font-bold text-rose-400 mt-1">$46,000</p>
+            <p id="gapMetric" class="text-2xl font-bold text-rose-400 mt-1">—</p>
           </div>
           <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
             <p class="text-xs text-slate-400">Est. Monthly Loan EMI</p>
-            <p id="emiMetric" class="text-2xl font-bold text-amber-400 mt-1">$728</p>
+            <p id="emiMetric" class="text-2xl font-bold text-amber-400 mt-1">—</p>
           </div>
           <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
             <p class="text-xs text-slate-400">Debt-to-Income Ratio</p>
-            <p id="dtiMetric" class="text-2xl font-bold text-emerald-400 mt-1">19.4%</p>
+            <p id="dtiMetric" class="text-2xl font-bold text-emerald-400 mt-1">—</p>
           </div>
         </div>
 
         <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
           <h3 class="text-sm font-semibold text-slate-300 mb-3">Annual Gross Cost vs. Net Out-of-Pocket</h3>
-          <canvas id="costChart" height="110"></canvas>
+          <canvas id="costChart" height="110" aria-label="Annual cost chart"></canvas>
         </div>
 
         <div class="grid md:grid-cols-2 gap-4">
           <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
-            <h3 class="text-sm font-semibold text-emerald-400 mb-2">Matched Scholarships</h3>
+            <h3 class="text-sm font-semibold text-emerald-400 mb-2">Potential Scholarship Matches</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Matches are preliminary. Confirm citizenship, degree-level, course, and current-cycle conditions on each official page.</p>
             <ul id="scholarshipList" class="space-y-2 text-xs text-slate-300"></ul>
           </div>
           <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
             <h3 class="text-sm font-semibold text-indigo-400 mb-2">Gemini AI Strategy</h3>
-            <div id="aiAdvice" class="text-xs text-slate-300 whitespace-pre-line leading-relaxed">Click "Simulate & Match Aid" to run analysis.</div>
+            <div id="aiAdvice" class="text-xs text-slate-300 whitespace-pre-line leading-relaxed">Click “Simulate & Match Aid” to run analysis.</div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
-  </div>
+  </main>
 
   <script>
+    const USD_INR_RATE = 83.5;
+    const scholarships = [
+      { id: "india-central-sector", name: "Central Sector Scheme of Scholarship for College and University Students", amount_per_year: 12000, currency: "INR", min_gpa_percent: null, max_family_income: 450000, income_currency: "INR", fields: ["All"], field_exclusions: [], eligible_countries: ["IN"], eligible_genders: ["any"], summary: "Indian undergraduate scholarship; the published academic test is the 80th percentile in the relevant Class XII board, not a universal 80% GPA cutoff.", eligibility_note: "Family income ceiling ₹4.5 lakh/year. Course, board, and renewal rules apply; verify the current notification.", official_url: "https://scholarships.gov.in/", award_type: "grant" },
+      { id: "india-hdfc-ecss", name: "HDFC Bank Parivartan's ECSS Programme", amount_per_year: null, currency: "INR", min_gpa_percent: 55, max_family_income: 250000, income_currency: "INR", fields: ["All"], field_exclusions: [], eligible_countries: ["IN"], eligible_genders: ["any"], summary: "Need-based support for Indian school and college students across general and professional courses.", eligibility_note: "At least 55% in the previous qualifying exam and family income up to ₹2.5 lakh/year. Award amount varies by education level and current cycle.", official_url: "https://www.hdfcbank.com/personal/about-us/csr/education", award_type: "grant" },
+      { id: "india-tata-capital-pankh", name: "Tata Capital Pankh Scholarship Programme", amount_per_year: null, currency: "INR", min_gpa_percent: 60, max_family_income: 250000, income_currency: "INR", fields: ["All"], field_exclusions: [], eligible_countries: ["IN"], eligible_genders: ["any"], summary: "Indian school, diploma, and undergraduate support with course-level award categories.", eligibility_note: "The current programme commonly requires at least 60% in the previous qualifying exam and family income up to ₹2.5 lakh/year; confirm the current category and award cap.", official_url: "https://www.tatacapital.com/blog/loan-for-education/tata-capital-pankh-scholarship-program.html", award_type: "grant" },
+      { id: "india-kotak-kanya", name: "Kotak Kanya Scholarship", amount_per_year: 150000, currency: "INR", min_gpa_percent: 75, max_family_income: 600000, income_currency: "INR", fields: ["Engineering", "Computer Science", "Data Science", "Science", "Medicine", "Law", "Architecture", "Business"], field_exclusions: [], eligible_countries: ["IN"], eligible_genders: ["woman"], summary: "Support for high-performing Indian women entering a first-year professional undergraduate degree.", eligibility_note: "At least 75% (or equivalent) in Class XII and family income up to ₹6 lakh/year. Check the current eligible-course list and award terms.", official_url: "https://www.kotakeducationfoundation.org/kotak-kanya-scholarship/", award_type: "grant" },
+      { id: "india-reliance-undergraduate", name: "Reliance Foundation Undergraduate Scholarship", amount_per_year: null, currency: "INR", min_gpa_percent: 60, max_family_income: null, income_currency: "INR", fields: ["All"], field_exclusions: [], eligible_countries: ["IN"], eligible_genders: ["any"], summary: "Merit-based support for first-year undergraduate students at eligible Indian institutions.", eligibility_note: "The programme has used a 60% Class XII threshold; no universal family-income cutoff is published. Selection and eligible institutions vary by cycle.", official_url: "https://www.reliancefoundation.org/education/undergraduate-scholarships", award_type: "grant" },
+      { id: "india-lic-hfl-vidyadhan", name: "LIC HFL Vidyadhan Scholarship", amount_per_year: null, currency: "INR", min_gpa_percent: 60, max_family_income: 300000, income_currency: "INR", fields: ["All"], field_exclusions: [], eligible_countries: ["IN"], eligible_genders: ["any"], summary: "Education assistance for Indian students, with separate rules by school and post-school level.", eligibility_note: "Published cycles commonly require at least 60% in the previous qualifying exam and household income up to ₹3 lakh/year. The current level-specific award and criteria should be checked.", official_url: "https://www.lichousing.com/csr", award_type: "grant" },
+      { id: "india-inspire-she", name: "INSPIRE Scholarship for Higher Education (SHE)", amount_per_year: 80000, currency: "INR", min_gpa_percent: null, max_family_income: null, income_currency: "INR", fields: ["Science"], field_exclusions: ["Engineering", "Computer Science", "Data Science", "Medicine"], eligible_countries: ["IN"], eligible_genders: ["any"], summary: "Indian science scholarship for students pursuing eligible basic and natural science degrees.", eligibility_note: "Eligibility is based on specified Class XII board ranks or qualifying national examinations, not a universal percentage or family-income cutoff. Verify eligible subjects and entry route.", official_url: "https://online-inspire.gov.in/", award_type: "grant" },
+      { id: "india-aicte-pragati", name: "AICTE Pragati Scholarship for Girl Students", amount_per_year: 50000, currency: "INR", min_gpa_percent: null, max_family_income: 800000, income_currency: "INR", fields: ["Engineering", "Computer Science", "Data Science", "Science"], field_exclusions: [], eligible_countries: ["IN"], eligible_genders: ["woman"], summary: "Support for eligible women admitted to an AICTE-approved technical diploma or degree programme.", eligibility_note: "Family income ceiling ₹8 lakh/year. Selection is tied to approved technical institutions and admission rules; no universal GPA cutoff is encoded here.", official_url: "https://www.aicte-india.org/schemes/students-development-schemes/Pragati", award_type: "grant" },
+      { id: "india-jn-tata-endowment", name: "JN Tata Endowment for the Higher Education of Indians", amount_per_year: null, currency: "INR", min_gpa_percent: 60, max_family_income: null, income_currency: "INR", fields: ["All"], field_exclusions: [], eligible_countries: ["IN"], eligible_genders: ["any"], summary: "Competitive loan scholarship for eligible Indian graduates pursuing higher education overseas.", eligibility_note: "Applicants generally need a strong undergraduate record (commonly at least 60%) and must meet age, course, and admission conditions. This is a loan scholarship, not a needs-based grant.", official_url: "https://jntataendowment.org/", award_type: "loan scholarship" },
+      { id: "india-inlaks", name: "Inlaks Scholarships", amount_per_year: null, currency: "USD", min_gpa_percent: 65, max_family_income: null, income_currency: "INR", fields: ["All"], field_exclusions: ["Engineering", "Computer Science", "Data Science", "Business", "Medicine"], eligible_countries: ["IN"], eligible_genders: ["any"], summary: "Funding for eligible Indian students pursuing postgraduate study at selected overseas institutions.", eligibility_note: "A first-class undergraduate degree (often at least 65% or equivalent) is required. Several disciplines are excluded; check current rules, age limits, and institution requirements.", official_url: "https://www.inlaksfoundation.org/scholarships/", award_type: "grant" },
+      { id: "global-chevening", name: "Chevening Scholarships", amount_per_year: null, currency: "GBP", min_gpa_percent: null, max_family_income: null, income_currency: "GBP", fields: ["All"], field_exclusions: [], eligible_countries: ["*"], eligible_genders: ["any"], summary: "Fully funded UK master's study for applicants from Chevening-eligible countries.", eligibility_note: "No universal GPA or family-income cutoff. Nationality, an undergraduate degree, work-experience hours, and eligible course rules apply; verify the current country list.", official_url: "https://www.chevening.org/scholarships/", award_type: "grant" },
+      { id: "global-fulbright-foreign-student", name: "Fulbright Foreign Student Program", amount_per_year: null, currency: "USD", min_gpa_percent: null, max_family_income: null, income_currency: "USD", fields: ["All"], field_exclusions: [], eligible_countries: ["*"], eligible_genders: ["any"], summary: "Country-administered US study and research awards for international applicants.", eligibility_note: "Eligibility, academic thresholds, fields, and award terms are set by each participating country; there is no single global GPA or income cutoff.", official_url: "https://foreign.fulbrightonline.org/", award_type: "grant" },
+      { id: "global-erasmus-mundus", name: "Erasmus Mundus Joint Masters Scholarships", amount_per_year: null, currency: "EUR", min_gpa_percent: null, max_family_income: null, income_currency: "EUR", fields: ["All"], field_exclusions: [], eligible_countries: ["*"], eligible_genders: ["any"], summary: "Competitive scholarships attached to selected joint master's programmes across participating universities.", eligibility_note: "Open to applicants worldwide, but academic prerequisites, fields, selection, and funding are defined by each master's consortium; no common GPA or income cutoff.", official_url: "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters", award_type: "grant" },
+      { id: "global-gates-cambridge", name: "Gates Cambridge Scholarship", amount_per_year: null, currency: "GBP", min_gpa_percent: null, max_family_income: null, income_currency: "GBP", fields: ["All"], field_exclusions: [], eligible_countries: ["*"], eligible_genders: ["any"], summary: "Full-cost postgraduate scholarship at the University of Cambridge for applicants from outside the UK.", eligibility_note: "Selection considers outstanding academic ability, leadership, and fit. No universal numeric GPA or family-income cutoff is published; Cambridge course admission is required.", official_url: "https://www.gatescambridge.org/", award_type: "grant" },
+      { id: "global-daad", name: "DAAD Study Scholarships", amount_per_year: null, currency: "EUR", min_gpa_percent: null, max_family_income: null, income_currency: "EUR", fields: ["All"], field_exclusions: [], eligible_countries: ["*"], eligible_genders: ["any"], summary: "A collection of German Academic Exchange Service awards for international study and research.", eligibility_note: "Each award has its own eligible countries, subject areas, degree level, and academic requirements; no common GPA or income cutoff applies across DAAD programmes.", official_url: "https://www.daad.de/en/studying-in-germany/scholarships/", award_type: "grant" }
+    ];
+
+    const valuesUSD = { income: 35000, tuition: 12000, living: 6000, scholarship: 2500 };
+    const rangeBoundsUSD = {
+      tuition: { min: 1000, max: 50000, step: 500 },
+      living: { min: 1000, max: 25000, step: 500 },
+      scholarship: { min: 0, max: 30000, step: 500 }
+    };
+    let currency = "USD";
     let chart;
-    async function runSimulation() {
-      const payload = {
-        field_of_study: document.getElementById('field').value,
-        gpa_percent: parseFloat(document.getElementById('gpa').value),
-        family_income: parseFloat(document.getElementById('income').value),
-        annual_tuition: parseFloat(document.getElementById('tuition').value),
-        annual_living: parseFloat(document.getElementById('living').value),
-        scholarship_amount: parseFloat(document.getElementById('scholarship').value),
+    let lastResult = null;
+    let backendUnavailable = false;
+    let updateTimer;
+
+    function rateFor(code) {
+      return code === "INR" ? USD_INR_RATE : 1;
+    }
+
+    function usdToDisplay(amount) {
+      return amount * rateFor(currency);
+    }
+
+    function formatMoney(amount, code = currency) {
+      const converted = amount * rateFor(code);
+      return new Intl.NumberFormat(code === "INR" ? "en-IN" : "en-US", {
+        style: "currency",
+        currency: code,
+        maximumFractionDigits: 0
+      }).format(converted);
+    }
+
+    function formatDisplayedMoney(amount, code = currency) {
+      return new Intl.NumberFormat(code === "INR" ? "en-IN" : "en-US", {
+        style: "currency",
+        currency: code,
+        maximumFractionDigits: 0
+      }).format(amount);
+    }
+
+    function formatNativeMoney(amount, sourceCurrency) {
+      if (sourceCurrency === "INR") {
+        return formatMoney(amount / USD_INR_RATE, currency);
+      }
+      if (sourceCurrency === "USD") return formatMoney(amount, currency);
+      return `${sourceCurrency} ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(amount)}`;
+    }
+
+    function updateInputCurrency() {
+      const factor = rateFor(currency);
+      for (const id of Object.keys(valuesUSD)) {
+        const input = document.getElementById(id);
+        input.value = (valuesUSD[id] * factor).toFixed(0);
+      }
+      for (const [id, bounds] of Object.entries(rangeBoundsUSD)) {
+        const input = document.getElementById(id);
+        input.min = String(bounds.min * factor);
+        input.max = String(bounds.max * factor);
+        input.step = String(bounds.step * factor);
+      }
+      document.querySelectorAll(".currency-symbol").forEach((el) => {
+        el.textContent = currency === "INR" ? "₹" : "$";
+      });
+      document.getElementById("usdToggle").setAttribute("aria-pressed", String(currency === "USD"));
+      document.getElementById("inrToggle").setAttribute("aria-pressed", String(currency === "INR"));
+      document.getElementById("usdToggle").className = `px-3 py-2 text-sm ${currency === "USD" ? "bg-indigo-600" : "bg-slate-800"}`;
+      document.getElementById("inrToggle").className = `px-3 py-2 text-sm ${currency === "INR" ? "bg-indigo-600" : "bg-slate-800"}`;
+      updateSliderLabels();
+      if (lastResult) renderResults(lastResult);
+    }
+
+    function updateSliderLabels() {
+      document.getElementById("tuitionVal").textContent = formatMoney(valuesUSD.tuition, currency);
+      document.getElementById("livingVal").textContent = formatMoney(valuesUSD.living, currency);
+      document.getElementById("scholVal").textContent = formatMoney(valuesUSD.scholarship, currency);
+    }
+
+    function captureInput(id) {
+      const value = Number(document.getElementById(id).value);
+      if (Number.isFinite(value) && value >= 0) valuesUSD[id] = value / rateFor(currency);
+      updateSliderLabels();
+    }
+
+    function getPayload() {
+      return {
+        field_of_study: document.getElementById("field").value,
+        student_country: document.getElementById("country").value,
+        student_gender: document.getElementById("gender").value,
+        gpa_percent: Number(document.getElementById("gpa").value),
+        family_income: valuesUSD.income,
+        annual_tuition: valuesUSD.tuition,
+        annual_living: valuesUSD.living,
+        scholarship_amount: valuesUSD.scholarship,
         annual_family_support: 4000,
+        degree_years: 4,
+        loan_interest_rate: 8.5,
+        loan_tenure_years: 7,
         expected_starting_salary: 45000
       };
+    }
 
-      const res = await fetch('/api/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      const f = data.financials;
+    function calculateLocally(payload) {
+      const annualCost = payload.annual_tuition + payload.annual_living;
+      const annualAid = payload.annual_family_support + payload.scholarship_amount;
+      const grossTotal = annualCost * payload.degree_years;
+      const totalAid = annualAid * payload.degree_years;
+      const gap = Math.max(0, grossTotal - totalAid);
+      const monthlyRate = payload.loan_interest_rate / 100 / 12;
+      const months = payload.loan_tenure_years * 12;
+      let emi = 0;
+      if (gap > 0) {
+        emi = monthlyRate === 0
+          ? gap / months
+          : gap * (monthlyRate * (1 + monthlyRate) ** months) / ((1 + monthlyRate) ** months - 1);
+      }
+      const dti = payload.expected_starting_salary > 0
+        ? Math.round((emi * 12 / payload.expected_starting_salary) * 1000) / 10
+        : 0;
+      const round2 = (value) => Math.round(value * 100) / 100;
+      const affordability = dti <= 10
+        ? "Low Debt Burden (Healthy)"
+        : dti <= 20
+          ? "Moderate Debt Burden (Manageable)"
+          : "High Debt Burden (Consider More Aid)";
+      const financials = {
+        gross_total_cost: round2(grossTotal),
+        total_aid_and_support: round2(totalAid),
+        net_funding_gap: round2(gap),
+        monthly_emi: round2(emi),
+        total_interest_paid: round2(Math.max(0, emi * months - gap)),
+        debt_to_income_ratio: dti,
+        affordability,
+        yearly_breakdown: Array.from({ length: payload.degree_years }, (_, index) => ({
+          year: `Year ${index + 1}`,
+          gross_cost: round2(annualCost),
+          net_out_of_pocket: round2(Math.max(0, annualCost - annualAid))
+        }))
+      };
+      return {
+        financials,
+        matched_scholarships: findLocalMatches(payload),
+        ai_advice: "Backend unavailable. The funding gap, EMI, and scholarship matches were calculated locally; AI advice needs the API."
+      };
+    }
 
-      document.getElementById('gapMetric').innerText = `$${f.net_funding_gap.toLocaleString()}`;
-      document.getElementById('emiMetric').innerText = `$${f.monthly_emi.toLocaleString()}`;
-      document.getElementById('dtiMetric').innerText = `${f.debt_to_income_ratio}%`;
-      document.getElementById('aiAdvice').innerText = data.ai_advice;
-
-      const list = document.getElementById('scholarshipList');
-      list.innerHTML = data.matched_scholarships.length
-        ? data.matched_scholarships.map(s => `<li class="p-2 bg-slate-800 rounded"><strong>${s.name}</strong> ($${s.amount_per_year}/yr)<br><span class="text-slate-400">${s.summary}</span></li>`).join('')
-        : '<li class="text-slate-400">No exact matches — adjust GPA or income filters.</li>';
-
-      const ctx = document.getElementById('costChart').getContext('2d');
-      if (chart) chart.destroy();
-      chart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: f.yearly_breakdown.map(y => y.year),
-          datasets: [
-            { label: 'Gross Cost ($)', data: f.yearly_breakdown.map(y => y.gross_cost), backgroundColor: '#6366f1' },
-            { label: 'Net Out-of-Pocket ($)', data: f.yearly_breakdown.map(y => y.net_out_of_pocket), backgroundColor: '#10b981' }
-          ]
-        },
-        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    function findLocalMatches(payload) {
+      return scholarships.filter((item) => {
+        const countryMatches = item.eligible_countries.includes("*") || item.eligible_countries.includes(payload.student_country);
+        const genderMatches = item.eligible_genders.includes("any") || item.eligible_genders.includes(payload.student_gender);
+        const gpaMatches = item.min_gpa_percent === null || payload.gpa_percent >= item.min_gpa_percent;
+        const income = item.income_currency === "INR" ? payload.family_income * USD_INR_RATE : payload.family_income;
+        const incomeMatches = item.max_family_income === null || income <= item.max_family_income;
+        const fieldMatches = item.fields.includes("All") || item.fields.includes(payload.field_of_study);
+        const notExcluded = !item.field_exclusions.includes(payload.field_of_study);
+        return countryMatches && genderMatches && gpaMatches && incomeMatches && fieldMatches && notExcluded;
       });
     }
-    window.onload = runSimulation;
+
+    function renderScholarships(items) {
+      const list = document.getElementById("scholarshipList");
+      list.replaceChildren();
+      if (!items.length) {
+        const empty = document.createElement("li");
+        empty.className = "text-slate-400";
+        empty.textContent = "No potential matches for the selected profile.";
+        list.append(empty);
+        return;
+      }
+      items.forEach((item) => {
+        const row = document.createElement("li");
+        row.className = "p-2 bg-slate-800 rounded";
+        const title = document.createElement("strong");
+        title.textContent = item.name;
+        const amount = item.amount_per_year === null
+          ? "Award varies"
+          : `${formatNativeMoney(item.amount_per_year, item.currency)} / yr`;
+        const details = document.createElement("span");
+        details.className = "text-slate-400";
+        details.textContent = `${item.summary} ${item.eligibility_note}`;
+        const link = document.createElement("a");
+        link.className = "block mt-1 text-indigo-300 underline";
+        link.href = item.official_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Official eligibility details";
+        row.append(title, document.createTextNode(` (${amount}; ${item.award_type})`), document.createElement("br"), details, link);
+        list.append(row);
+      });
+    }
+
+    function renderResults(result) {
+      lastResult = result;
+      const f = result.financials;
+      document.getElementById("gapMetric").textContent = formatMoney(f.net_funding_gap, currency);
+      document.getElementById("emiMetric").textContent = formatMoney(f.monthly_emi, currency);
+      document.getElementById("dtiMetric").textContent = `${f.debt_to_income_ratio}%`;
+      document.getElementById("aiAdvice").textContent = result.ai_advice;
+      renderScholarships(result.matched_scholarships);
+
+      const datasets = [
+        {
+          label: `Gross Cost (${currency === "INR" ? "₹" : "$"})`,
+          data: f.yearly_breakdown.map((year) => usdToDisplay(year.gross_cost)),
+          backgroundColor: "#6366f1"
+        },
+        {
+          label: `Net Out-of-Pocket (${currency === "INR" ? "₹" : "$"})`,
+          data: f.yearly_breakdown.map((year) => usdToDisplay(year.net_out_of_pocket)),
+          backgroundColor: "#10b981"
+        }
+      ];
+      const canvas = document.getElementById("costChart");
+      if (chart) {
+        chart.data.labels = f.yearly_breakdown.map((year) => year.year);
+        chart.data.datasets = datasets;
+        chart.options.scales.y.ticks.callback = (value) => formatDisplayedMoney(value, currency);
+        chart.options.plugins.tooltip.callbacks.label = (context) => `${context.dataset.label}: ${formatDisplayedMoney(context.parsed.y, currency)}`;
+        chart.update();
+      } else {
+        chart = new Chart(canvas, {
+          type: "bar",
+          data: { labels: f.yearly_breakdown.map((year) => year.year), datasets },
+          options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, ticks: { callback: (value) => formatDisplayedMoney(value, currency) } } },
+            plugins: { tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ${formatDisplayedMoney(context.parsed.y, currency)}` } } }
+          }
+        });
+      }
+    }
+
+    async function runSimulation() {
+      const payload = getPayload();
+      if (!Number.isFinite(payload.gpa_percent) || payload.gpa_percent < 0 || payload.gpa_percent > 100) {
+        document.getElementById("modeStatus").textContent = "Enter a GPA / marks value from 0 to 100.";
+        return;
+      }
+      if (backendUnavailable) {
+        renderResults(calculateLocally(payload));
+        return;
+      }
+      document.getElementById("modeStatus").textContent = "Calculating…";
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error(`Analysis API returned ${response.status}`);
+        const result = await response.json();
+        renderResults(result);
+        document.getElementById("modeStatus").textContent = "Analysis complete.";
+      } catch (error) {
+        backendUnavailable = true;
+        renderResults(calculateLocally(payload));
+        document.getElementById("modeStatus").textContent = "API unavailable; using browser calculations.";
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    document.getElementById("planForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      runSimulation();
+    });
+    document.getElementById("usdToggle").addEventListener("click", () => {
+      currency = "USD";
+      updateInputCurrency();
+    });
+    document.getElementById("inrToggle").addEventListener("click", () => {
+      currency = "INR";
+      updateInputCurrency();
+    });
+    for (const id of Object.keys(valuesUSD)) {
+      const input = document.getElementById(id);
+      input.addEventListener("input", () => {
+        captureInput(id);
+        if (backendUnavailable) renderResults(calculateLocally(getPayload()));
+      });
+      input.addEventListener("change", () => {
+        clearTimeout(updateTimer);
+        updateTimer = setTimeout(runSimulation, 350);
+      });
+    }
+    ["country", "gender", "field", "gpa"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        clearTimeout(updateTimer);
+        updateTimer = setTimeout(runSimulation, 250);
+      });
+    });
+    updateInputCurrency();
+    runSimulation();
   </script>
 </body>
 </html>
