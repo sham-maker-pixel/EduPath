@@ -4,6 +4,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from google import genai
 from finance_engine import calculate_education_plan, compare_offers
@@ -12,6 +13,10 @@ load_dotenv()
 app = FastAPI(title="EduPath - Student Education Finance Planner")
 
 BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
+if STATIC_DIR.is_dir():
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
 with open(BASE_DIR / "scholarships.json", "r", encoding="utf-8") as f:
     SCHOLARSHIPS = json.load(f)
 

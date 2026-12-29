@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EduPath — Student Education Finance & Scholarship Planner</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2248%22%20height=%2248%22%20viewBox=%220%200%2048%2048%22%20fill=%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22edupathBrandGrad%22%20x1=%224%22%20y1=%224%22%20x2=%2244%22%20y2=%2244%22%20gradientUnits=%22userSpaceOnUse%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%2310B981%22/%3E%3Cstop%20offset=%2250%25%22%20stop-color=%22%233B82F6%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%236366F1%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%224%22%20y=%224%22%20width=%2240%22%20height=%2240%22%20rx=%2212%22%20fill=%22url(%23edupathBrandGrad)%22/%3E%3Cpath%20d=%22M24%2012L10%2018.5L24%2025L38%2018.5L24%2012Z%22%20fill=%22%23FFFFFF%22/%3E%3Cpath%20d=%22M36%2019.5V26%22%20stroke=%22%23A7F3D0%22%20stroke-width=%222.2%22%20stroke-linecap=%22round%22/%3E%3Crect%20x=%2215%22%20y=%2229%22%20width=%224%22%20height=%227%22%20rx=%221.5%22%20fill=%22%23A7F3D0%22/%3E%3Crect%20x=%2222%22%20y=%2226.5%22%20width=%224%22%20height=%229.5%22%20rx=%221.5%22%20fill=%22%23FFFFFF%22/%3E%3Crect%20x=%2229%22%20y=%2223.5%22%20width=%224%22%20height=%2212.5%22%20rx=%221.5%22%20fill=%22%23A7F3D0%22/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -110,6 +111,23 @@
       color: #aab6cb; font-size: .78rem; font-weight: 600; text-decoration: none;
     }
     .top-nav a:hover { background: rgba(99, 102, 241, .15); color: #e0e7ff; }
+    .brand-lockup { display: flex; align-items: center; gap: .75rem; }
+    .brand-mark { display: block; width: 44px; height: 44px; flex: 0 0 auto; filter: drop-shadow(0 5px 16px rgba(16, 185, 129, .18)); }
+    .profile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; margin-bottom: 1.5rem; }
+    .profile-card {
+      display: flex; width: 100%; align-items: center; gap: .8rem; padding: 1rem; text-align: left;
+      border: 1px solid rgba(148, 163, 184, .14); border-radius: 16px;
+      background: rgba(15, 23, 42, .72); color: #e8edf8;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .14); backdrop-filter: blur(18px);
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .profile-card:hover { transform: translateY(-2px); border-color: rgba(129, 140, 248, .45); background: rgba(24, 33, 56, .82); }
+    .profile-avatar { width: 52px; height: 52px; flex: 0 0 auto; overflow: hidden; border: 2px solid rgba(165, 180, 252, .48); border-radius: 50%; background: #19233a; }
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-copy { min-width: 0; }
+    .profile-copy strong { display: block; color: #f8fafc; font-size: .88rem; }
+    .profile-copy span { display: block; margin-top: .16rem; color: #aab6cb; font-size: .68rem; line-height: 1.45; }
+    .profile-copy em { display: inline-block; margin-top: .42rem; color: #a5b4fc; font-size: .62rem; font-style: normal; font-weight: 700; }
     .section-heading { display: flex; align-items: center; gap: .65rem; letter-spacing: -.025em; }
     .icon-box {
       display: inline-grid; flex: 0 0 auto; width: 2rem; height: 2rem; place-items: center;
@@ -147,6 +165,10 @@
       main { padding: 1rem !important; }
       main > header { padding: 1.2rem !important; border-radius: 18px; }
       .top-nav { margin-top: -1rem; }
+      .profile-grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 641px) and (max-width: 900px) {
+      .profile-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -155,7 +177,24 @@
     <header class="mb-8 border-b border-slate-800 pb-4 flex flex-wrap gap-4 justify-between items-center">
       <div>
         <p class="text-[11px] uppercase tracking-[.2em] text-indigo-300 font-bold mb-2">Your next chapter, mapped</p>
-        <h1 class="text-3xl font-bold text-indigo-400">EduPath</h1>
+        <div class="brand-lockup">
+          <svg class="brand-mark" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="edupathBrandGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#10B981" />
+                <stop offset="50%" stop-color="#3B82F6" />
+                <stop offset="100%" stop-color="#6366F1" />
+              </linearGradient>
+            </defs>
+            <rect x="4" y="4" width="40" height="40" rx="12" fill="url(#edupathBrandGrad)" />
+            <path d="M24 12L10 18.5L24 25L38 18.5L24 12Z" fill="#FFFFFF" />
+            <path d="M36 19.5V26" stroke="#A7F3D0" stroke-width="2.2" stroke-linecap="round" />
+            <rect x="15" y="29" width="4" height="7" rx="1.5" fill="#A7F3D0" />
+            <rect x="22" y="26.5" width="4" height="9.5" rx="1.5" fill="#FFFFFF" />
+            <rect x="29" y="23.5" width="4" height="12.5" rx="1.5" fill="#A7F3D0" />
+          </svg>
+          <h1 class="text-3xl font-bold text-indigo-400">EduPath</h1>
+        </div>
         <p class="text-slate-400 text-sm mt-2">A clearer path from college costs to confident decisions.</p>
       </div>
       <div class="flex flex-wrap items-center gap-3">
@@ -176,6 +215,32 @@
       <a href="#offerComparator">Offer A vs. B Comparator</a>
       <a href="#scholarshipMatches">Scholarship Matches</a>
     </nav>
+
+    <section aria-labelledby="profileHeading" class="mb-5">
+      <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 id="profileHeading" class="section-heading text-sm font-bold text-white">
+            <span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 11a3 3 0 1 0 0-6m2 9a5 5 0 0 1 3 4v2"/></svg></span>
+            Quick-Start Student Profiles
+          </h2>
+          <p class="mt-1 text-[11px] text-slate-500">Choose a starting point; every field stays editable.</p>
+        </div>
+      </div>
+      <div class="profile-grid">
+        <button type="button" class="profile-card" data-profile="aarav">
+          <span class="profile-avatar"><img src="https://api.dicebear.com/9.x/notionists/svg?seed=Aarav" alt="Aarav student avatar" /></span>
+          <span class="profile-copy"><strong>Aarav</strong><span>Class 12 · Engineering, India</span><em>91% GPA · ₹6L family income</em></span>
+        </button>
+        <button type="button" class="profile-card" data-profile="maya">
+          <span class="profile-avatar"><img src="https://api.dicebear.com/9.x/notionists/svg?seed=Maya" alt="Maya student avatar" /></span>
+          <span class="profile-copy"><strong>Maya</strong><span>High School Senior · CS, Global</span><em>94% GPA · $55K family income</em></span>
+        </button>
+        <button type="button" class="profile-card" data-profile="rohan">
+          <span class="profile-avatar"><img src="https://api.dicebear.com/9.x/notionists/svg?seed=Rohan" alt="Rohan student avatar" /></span>
+          <span class="profile-copy"><strong>Rohan</strong><span>First-Gen Merit Applicant</span><em>86% GPA · $28K family income</em></span>
+        </button>
+      </div>
+    </section>
 
     <div class="grid md:grid-cols-3 gap-6">
       <form id="planForm" class="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-4">
@@ -226,15 +291,15 @@
         </div>
         <div>
           <label for="tuition" class="text-xs text-slate-400">Annual tuition <span id="tuitionVal" class="value-pill"></span></label>
-          <input id="tuition" type="range" min="1000" max="50000" step="500" value="12000" class="currency-input w-full accent-indigo-500" />
+          <input id="tuition" type="range" min="1000" max="50000" step="any" value="12000" class="currency-input w-full accent-indigo-500" />
         </div>
         <div>
           <label for="living" class="text-xs text-slate-400">Annual living / hostel <span id="livingVal" class="value-pill"></span></label>
-          <input id="living" type="range" min="1000" max="25000" step="500" value="6000" class="currency-input w-full accent-indigo-500" />
+          <input id="living" type="range" min="1000" max="25000" step="any" value="6000" class="currency-input w-full accent-indigo-500" />
         </div>
         <div>
           <label for="scholarship" class="text-xs text-slate-400">What-if annual scholarship <span id="scholVal" class="value-pill"></span></label>
-          <input id="scholarship" type="range" min="0" max="30000" step="500" value="2500" class="currency-input w-full accent-emerald-500" />
+          <input id="scholarship" type="range" min="0" max="30000" step="any" value="2500" class="currency-input w-full accent-emerald-500" />
         </div>
         <p class="text-[11px] leading-relaxed text-slate-500">Display conversion uses a fixed estimate of $1 = ₹83.50. Amounts sent to the API and used in calculations are normalized to USD.</p>
         <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition inline-flex justify-center items-center gap-2">
@@ -417,9 +482,9 @@
       offerBTuition: 38000, offerBLiving: 18000, offerBScholarships: 20000, offerBSalary: 76000
     };
     const rangeBoundsUSD = {
-      tuition: { min: 1000, max: 50000, step: 500 },
-      living: { min: 1000, max: 25000, step: 500 },
-      scholarship: { min: 0, max: 30000, step: 500 }
+      tuition: { min: 1000, max: 50000 },
+      living: { min: 1000, max: 25000 },
+      scholarship: { min: 0, max: 30000 }
     };
     let currency = "USD";
     let chart;
@@ -470,7 +535,7 @@
         const input = document.getElementById(id);
         input.min = String(bounds.min * factor);
         input.max = String(bounds.max * factor);
-        input.step = String(bounds.step * factor);
+        input.step = "any";
       }
       for (const id of Object.keys(valuesUSD)) {
         const input = document.getElementById(id);
@@ -495,6 +560,54 @@
       document.getElementById("tuitionVal").textContent = formatMoney(valuesUSD.tuition, currency);
       document.getElementById("livingVal").textContent = formatMoney(valuesUSD.living, currency);
       document.getElementById("scholVal").textContent = formatMoney(valuesUSD.scholarship, currency);
+    }
+
+    function applyStudentProfile(profileId) {
+      const profiles = {
+        aarav: {
+          name: "Aarav",
+          currency: "INR",
+          country: "IN",
+          field: "Engineering",
+          gpa: 91,
+          income: 600000,
+          tuition: 250000,
+          living: 110000
+        },
+        maya: {
+          name: "Maya",
+          currency: "USD",
+          country: "OTHER",
+          field: "Computer Science",
+          gpa: 94,
+          income: 55000,
+          tuition: 24000,
+          living: 12000
+        },
+        rohan: {
+          name: "Rohan",
+          currency: "USD",
+          country: "OTHER",
+          field: "Computer Science",
+          gpa: 86,
+          income: 28000,
+          tuition: 14000,
+          living: 8000
+        }
+      };
+      const profile = profiles[profileId];
+      if (!profile) return;
+      currency = profile.currency;
+      const factor = rateFor(currency);
+      document.getElementById("country").value = profile.country;
+      document.getElementById("gender").value = "any";
+      document.getElementById("field").value = profile.field;
+      document.getElementById("gpa").value = String(profile.gpa);
+      valuesUSD.income = profile.income / factor;
+      valuesUSD.tuition = profile.tuition / factor;
+      valuesUSD.living = profile.living / factor;
+      updateInputCurrency();
+      runSimulation();
     }
 
     function captureInput(id) {
@@ -1108,7 +1221,7 @@
       }
     }
 
-    async function runComparison() {
+    async function compareOffers() {
       const payload = getComparePayload();
       const numericValues = Object.values(compareValuesUSD);
       if (!document.getElementById("compareForm").checkValidity() || !payload.offer_a.college_name || !payload.offer_b.college_name || numericValues.some((value) => !Number.isFinite(value) || value < 0)) {
@@ -1144,7 +1257,7 @@
 
     function scheduleComparison() {
       clearTimeout(compareUpdateTimer);
-      compareUpdateTimer = setTimeout(runComparison, 300);
+      compareUpdateTimer = setTimeout(compareOffers, 300);
     }
 
     function loadSampleOffers(code) {
@@ -1170,7 +1283,7 @@
         compareValuesUSD[id] = value / factor;
       }
       updateInputCurrency();
-      runComparison();
+      compareOffers();
     }
 
     async function runSimulation() {
@@ -1278,7 +1391,7 @@
     });
     document.getElementById("compareForm").addEventListener("submit", (event) => {
       event.preventDefault();
-      runComparison();
+      compareOffers();
     });
     document.getElementById("sampleUsd").addEventListener("click", () => loadSampleOffers("USD"));
     document.getElementById("sampleInr").addEventListener("click", () => loadSampleOffers("INR"));
@@ -1286,15 +1399,18 @@
       currency = "USD";
       updateInputCurrency();
       runSimulation();
-      runComparison();
+      compareOffers();
     });
     document.getElementById("inrToggle").addEventListener("click", () => {
       currency = "INR";
       updateInputCurrency();
       runSimulation();
-      runComparison();
+      compareOffers();
     });
     document.getElementById("copyParentPlan").addEventListener("click", copyParentSummary);
+    document.querySelectorAll("[data-profile]").forEach((button) => {
+      button.addEventListener("click", () => applyStudentProfile(button.dataset.profile));
+    });
     document.getElementById("closeEssayModal").addEventListener("click", () => document.getElementById("essayModal").close());
     document.getElementById("essayModal").addEventListener("click", (event) => {
       if (event.target === event.currentTarget) event.currentTarget.close();
@@ -1328,7 +1444,7 @@
     updateInputCurrency();
     document.addEventListener("DOMContentLoaded", () => {
       runSimulation();
-      runComparison();
+      compareOffers();
     }, { once: true });
   </script>
 </body>
