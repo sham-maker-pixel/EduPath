@@ -35,6 +35,8 @@ class PlanRequest(BaseModel):
     loan_interest_rate: float = Field(default=8.5, ge=0, le=50)
     loan_tenure_years: int = Field(default=7, ge=1, le=40)
     expected_starting_salary: float = Field(default=45000.0, ge=0)
+    grace_period_months: int = Field(default=6, ge=0, le=60)
+    annual_tuition_inflation: float = Field(default=0.0, ge=0, le=50)
 
 
 class CollegeOfferRequest(BaseModel):
@@ -51,6 +53,8 @@ class CompareOffersRequest(BaseModel):
     degree_years: int = Field(default=4, ge=1, le=10)
     loan_interest_rate: float = Field(default=8.5, ge=0, le=50)
     loan_tenure_years: int = Field(default=7, ge=1, le=40)
+    grace_period_months: int = Field(default=6, ge=0, le=60)
+    annual_tuition_inflation: float = Field(default=0.0, ge=0, le=50)
 
 
 class EssayPlanRequest(BaseModel):
@@ -99,6 +103,8 @@ def analyze_plan(req: PlanRequest):
         loan_interest_rate=req.loan_interest_rate,
         loan_tenure_years=req.loan_tenure_years,
         expected_starting_salary=req.expected_starting_salary,
+        grace_period_months=req.grace_period_months,
+        annual_tuition_inflation=req.annual_tuition_inflation,
     )
 
     # 2. Deterministic eligibility filter
@@ -145,6 +151,8 @@ def compare_college_offers(req: CompareOffersRequest):
         degree_years=req.degree_years,
         loan_interest_rate=req.loan_interest_rate,
         loan_tenure_years=req.loan_tenure_years,
+        grace_period_months=req.grace_period_months,
+        annual_tuition_inflation=req.annual_tuition_inflation,
     )
 
 

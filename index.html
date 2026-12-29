@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -144,6 +144,7 @@
     .badge-amber { background: rgba(245, 158, 11, .13); color: #fcd34d; }
     .badge-emerald { background: rgba(16, 185, 129, .13); color: #6ee7b7; }
     .scholarship-card { border: 1px solid var(--line); background: rgba(8, 13, 25, .6); }
+    .portal-action { border: 1px solid rgba(129, 140, 248, .3); background: rgba(99, 102, 241, .1); text-decoration: none; }
     .chart-fallback svg, .projection-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
     .chart-fallback text, .projection-chart text { fill: #aab6cb; font: 11px "Plus Jakarta Sans", sans-serif; }
     .projection-legend { display: flex; flex-wrap: wrap; gap: .7rem 1rem; color: #aab6cb; font-size: .7rem; }
@@ -327,6 +328,10 @@
             <span class="kpi-badge badge-emerald">Affordability signal</span>
           </div>
         </div>
+        <details class="rounded-xl border border-slate-800 bg-slate-950/40 px-4 py-3 text-xs text-slate-400">
+          <summary class="cursor-pointer font-semibold text-slate-300">Model Assumptions &amp; Loan Terms</summary>
+          <p class="mt-2 leading-relaxed">Loan tenure: 7 years · Interest rate: 8.5% p.a. · Post-graduation moratorium: 6 months (simple interest accrues during study and grace) · Annual tuition inflation: 0% · Fixed exchange rate: $1 = ₹83.50.</p>
+        </details>
 
         <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
           <h3 class="section-heading text-sm font-semibold text-slate-300 mb-3"><span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V9h4v11m3 0V4h4v16m3 0v-7h4v7"/></svg></span>Annual Gross Cost vs. Net Out-of-Pocket</h3>
@@ -639,32 +644,55 @@
         },
         degree_years: 4,
         loan_interest_rate: 8.5,
-        loan_tenure_years: 7
+        loan_tenure_years: 7,
+        grace_period_months: 6,
+        annual_tuition_inflation: 0
       };
     }
 
+    function yearlyGrossCosts(annualTuition, annualLiving, payload) {
+      return Array.from({ length: payload.degree_years }, (_, year) => (
+        annualTuition * (1 + payload.annual_tuition_inflation) ** year + annualLiving
+      ));
+    }
+
+    function loanPrincipalAtRepayment(fundingGap, yearlyGross, payload) {
+      if (fundingGap === 0) return 0;
+      const grossTotal = yearlyGross.reduce((sum, cost) => sum + cost, 0);
+      const annualRate = payload.loan_interest_rate / 100;
+      const graceYears = payload.grace_period_months / 12;
+      const simpleInterest = yearlyGross.reduce((sum, cost, year) => (
+        sum + fundingGap * (cost / grossTotal) * annualRate
+          * (payload.degree_years - year + graceYears)
+      ), 0);
+      return fundingGap + simpleInterest;
+    }
+
     function calculateOfferLocally(offer, payload) {
-      const grossCost = (offer.annual_tuition + offer.annual_living) * payload.degree_years;
+      const yearlyGross = yearlyGrossCosts(offer.annual_tuition, offer.annual_living, payload);
+      const grossCost = yearlyGross.reduce((sum, cost) => sum + cost, 0);
       const fundingGap = Math.max(0, grossCost - offer.annual_scholarships * payload.degree_years);
+      const repaymentPrincipal = loanPrincipalAtRepayment(fundingGap, yearlyGross, payload);
       const monthlyRate = payload.loan_interest_rate / 100 / 12;
       const months = payload.loan_tenure_years * 12;
       const emi = fundingGap === 0
         ? 0
         : monthlyRate === 0
-          ? fundingGap / months
-          : fundingGap * (monthlyRate * (1 + monthlyRate) ** months) / ((1 + monthlyRate) ** months - 1);
+          ? repaymentPrincipal / months
+          : repaymentPrincipal * (monthlyRate * (1 + monthlyRate) ** months) / ((1 + monthlyRate) ** months - 1);
       const round2 = (value) => Math.round(value * 100) / 100;
       return {
         college_name: offer.college_name,
         gross_total_cost: round2(grossCost),
         net_funding_gap: round2(fundingGap),
+        loan_principal_at_repayment: round2(repaymentPrincipal),
         monthly_emi: round2(emi),
         total_interest_paid: round2(Math.max(0, emi * months - fundingGap)),
         debt_to_income_ratio: offer.expected_starting_salary > 0
           ? Math.round((emi * 12 / offer.expected_starting_salary) * 1000) / 10
           : 0,
         post_grad_projection: calculateProjection(
-          fundingGap,
+          repaymentPrincipal,
           emi,
           payload.loan_interest_rate,
           offer.expected_starting_salary
@@ -677,20 +705,25 @@
       const offerB = calculateOfferLocally(payload.offer_b, payload);
       const gapFor = (offer) => Math.max(
         0,
-        (offer.annual_tuition + offer.annual_living) * payload.degree_years
-          - offer.annual_scholarships * payload.degree_years
+        yearlyGrossCosts(offer.annual_tuition, offer.annual_living, payload)
+          .reduce((sum, cost) => sum + cost, 0) - offer.annual_scholarships * payload.degree_years
       );
-      const emiFor = (gap) => {
+      const emiFor = (offer, gap) => {
+        const principal = loanPrincipalAtRepayment(
+          gap,
+          yearlyGrossCosts(offer.annual_tuition, offer.annual_living, payload),
+          payload
+        );
         const monthlyRate = payload.loan_interest_rate / 100 / 12;
         const months = payload.loan_tenure_years * 12;
         return gap === 0
           ? 0
           : monthlyRate === 0
-            ? gap / months
-            : gap * (monthlyRate * (1 + monthlyRate) ** months) / ((1 + monthlyRate) ** months - 1);
+            ? principal / months
+            : principal * (monthlyRate * (1 + monthlyRate) ** months) / ((1 + monthlyRate) ** months - 1);
       };
       const netSavings = gapFor(payload.offer_b) - gapFor(payload.offer_a);
-      const emiSavings = emiFor(gapFor(payload.offer_b)) - emiFor(gapFor(payload.offer_a));
+      const emiSavings = emiFor(payload.offer_b, gapFor(payload.offer_b)) - emiFor(payload.offer_a, gapFor(payload.offer_a));
       return {
         offers: { A: offerA, B: offerB },
         comparison: {
@@ -748,23 +781,26 @@
         degree_years: 4,
         loan_interest_rate: 8.5,
         loan_tenure_years: 7,
+        grace_period_months: 6,
+        annual_tuition_inflation: 0,
         expected_starting_salary: 45000
       };
     }
 
     function calculateLocally(payload) {
-      const annualCost = payload.annual_tuition + payload.annual_living;
       const annualAid = payload.annual_family_support + payload.scholarship_amount;
-      const grossTotal = annualCost * payload.degree_years;
+      const yearlyCosts = yearlyGrossCosts(payload.annual_tuition, payload.annual_living, payload);
+      const grossTotal = yearlyCosts.reduce((sum, cost) => sum + cost, 0);
       const totalAid = annualAid * payload.degree_years;
       const gap = Math.max(0, grossTotal - totalAid);
+      const repaymentPrincipal = loanPrincipalAtRepayment(gap, yearlyCosts, payload);
       const monthlyRate = payload.loan_interest_rate / 100 / 12;
       const months = payload.loan_tenure_years * 12;
       let emi = 0;
       if (gap > 0) {
         emi = monthlyRate === 0
-          ? gap / months
-          : gap * (monthlyRate * (1 + monthlyRate) ** months) / ((1 + monthlyRate) ** months - 1);
+          ? repaymentPrincipal / months
+          : repaymentPrincipal * (monthlyRate * (1 + monthlyRate) ** months) / ((1 + monthlyRate) ** months - 1);
       }
       const dti = payload.expected_starting_salary > 0
         ? Math.round((emi * 12 / payload.expected_starting_salary) * 1000) / 10
@@ -779,14 +815,15 @@
         gross_total_cost: round2(grossTotal),
         total_aid_and_support: round2(totalAid),
         net_funding_gap: round2(gap),
+        loan_principal_at_repayment: round2(repaymentPrincipal),
         monthly_emi: round2(emi),
         total_interest_paid: round2(Math.max(0, emi * months - gap)),
         debt_to_income_ratio: dti,
         affordability,
         yearly_breakdown: Array.from({ length: payload.degree_years }, (_, index) => ({
           year: `Year ${index + 1}`,
-          gross_cost: round2(annualCost),
-          net_out_of_pocket: round2(Math.max(0, annualCost - annualAid))
+          gross_cost: round2(yearlyCosts[index]),
+          net_out_of_pocket: round2(Math.max(0, yearlyCosts[index] - annualAid))
         }))
       };
       return {
@@ -926,18 +963,21 @@
         const details = document.createElement("span");
         details.className = "text-slate-400";
         details.textContent = `${item.summary} ${item.eligibility_note}`;
-        const link = document.createElement("a");
-        link.className = "block mt-1 text-indigo-300 underline";
-        link.href = item.official_url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Official eligibility details";
+        const actions = document.createElement("div");
+        actions.className = "mt-3 flex flex-wrap gap-2";
         const action = document.createElement("button");
         action.type = "button";
-        action.className = "primary-action mt-3 rounded-lg px-3 py-2 text-[11px] font-bold text-white inline-flex items-center gap-2";
-        action.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>Draft Essay & Checklist';
+        action.className = "primary-action rounded-lg px-3 py-2 text-[11px] font-bold text-white inline-flex items-center gap-2";
         action.addEventListener("click", () => openEssayPlan(item));
-        row.append(title, document.createTextNode(` (${amount}; ${item.award_type})`), document.createElement("br"), details, link, action);
+        action.textContent = "Essay outline & checklist";
+        const applyLink = document.createElement("a");
+        applyLink.className = "portal-action rounded-lg px-3 py-2 text-[11px] font-bold text-indigo-200 inline-flex items-center";
+        applyLink.href = item.apply_url || item.official_url;
+        applyLink.target = "_blank";
+        applyLink.rel = "noopener noreferrer";
+        applyLink.textContent = "Official Portal ↗";
+        actions.append(action, applyLink);
+        row.append(title, document.createTextNode(` (${amount}; ${item.award_type})`), document.createElement("br"), details, actions);
         list.append(row);
       });
     }
@@ -1228,8 +1268,8 @@
         document.getElementById("compareStatus").textContent = "Enter a college name and non-negative amounts for both offers.";
         return;
       }
+      renderComparison(compareOffersLocally(payload));
       if (compareBackendUnavailable || backendUnavailable) {
-        renderComparison(compareOffersLocally(payload));
         document.getElementById("compareStatus").textContent = "Using browser comparison calculations.";
         return;
       }
@@ -1292,8 +1332,8 @@
         document.getElementById("modeStatus").textContent = "Enter a GPA / marks value from 0 to 100.";
         return;
       }
+      renderResults(calculateLocally(payload));
       if (backendUnavailable) {
-        renderResults(calculateLocally(payload));
         return;
       }
       document.getElementById("modeStatus").textContent = "Calculating…";
