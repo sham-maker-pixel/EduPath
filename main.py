@@ -48,6 +48,13 @@ class CompareOffersRequest(BaseModel):
     loan_tenure_years: int = Field(default=7, ge=1, le=40)
 
 
+class EssayPlanRequest(BaseModel):
+    scholarship_name: str = Field(min_length=1, max_length=200)
+    field_of_study: str = Field(default="your chosen field", max_length=120)
+    summary: str = Field(default="", max_length=1000)
+    eligibility_note: str = Field(default="", max_length=1000)
+
+
 USD_INR_RATE = 83.5
 
 
@@ -134,3 +141,41 @@ def compare_college_offers(req: CompareOffersRequest):
         loan_interest_rate=req.loan_interest_rate,
         loan_tenure_years=req.loan_tenure_years,
     )
+
+
+@app.post("/api/essay-plan")
+def create_essay_plan(req: EssayPlanRequest):
+    return {
+        "scholarship_name": req.scholarship_name,
+        "outline": [
+            {
+                "title": "1. Open with a specific moment",
+                "prompt": (
+                    f"Describe a real experience that shaped your interest in {req.field_of_study}. "
+                    "Use one concrete detail, then connect it to the person you hope to become."
+                ),
+            },
+            {
+                "title": "2. Show your work and your impact",
+                "prompt": (
+                    "Choose one project, responsibility, or obstacle. Explain what you did, what changed, "
+                    "and what you learned; include measurable details where you can."
+                ),
+            },
+            {
+                "title": "3. Connect the award to your next step",
+                "prompt": (
+                    f"Explain why the {req.scholarship_name} fits your goals, how it would reduce a specific "
+                    "education cost, and what you plan to contribute to your community."
+                ),
+            },
+        ],
+        "required_documents": [
+            "Current transcript or latest academic results",
+            "Proof of enrollment or admission, if available",
+            "Household income documents requested by the scholarship",
+            "One-page activities, work, or service résumé",
+            "Recommendation contact details or letter, if required",
+        ],
+        "eligibility_notes": [note for note in (req.summary, req.eligibility_note) if note],
+    }

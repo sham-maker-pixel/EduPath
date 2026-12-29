@@ -12,6 +12,48 @@ def _monthly_emi(principal: float, annual_interest_rate: float, tenure_years: in
     return principal * (monthly_rate * factor) / (factor - 1)
 
 
+def _post_grad_projection(
+    principal: float,
+    monthly_emi: float,
+    annual_interest_rate: float,
+    annual_salary: float,
+    years: int = 7,
+) -> Dict[str, Any]:
+    """Project post-graduation loan amortization and cumulative earnings by year."""
+    balance = principal
+    monthly_rate = (annual_interest_rate / 100.0) / 12.0
+    cumulative_net_earnings = 0.0
+    debt_free_year = 0 if balance <= 0 else None
+    projection = []
+
+    for year in range(1, years + 1):
+        annual_payments = 0.0
+        for _ in range(12):
+            if balance <= 0:
+                break
+            interest = balance * monthly_rate
+            payment = min(monthly_emi, balance + interest)
+            balance = max(0.0, balance + interest - payment)
+            annual_payments += payment
+
+        cumulative_net_earnings += annual_salary - annual_payments
+        if balance <= 0.005:
+            balance = 0.0
+            if debt_free_year is None:
+                debt_free_year = year
+        projection.append({
+            "year": year,
+            "cumulative_net_earnings": round(cumulative_net_earnings, 2),
+            "remaining_loan_balance": round(balance, 2),
+            "debt_free": balance == 0,
+        })
+
+    return {
+        "debt_free_year": debt_free_year,
+        "years": projection,
+    }
+
+
 def calculate_education_plan(
     annual_tuition: float,
     annual_living: float,
@@ -95,7 +137,16 @@ def compare_offers(
             loan_tenure_years=loan_tenure_years,
             expected_starting_salary=offer["expected_starting_salary"],
         )
-        offers[key] = {"college_name": offer["college_name"], **financials}
+        offers[key] = {
+            "college_name": offer["college_name"],
+            **financials,
+            "post_grad_projection": _post_grad_projection(
+                principal=exact_gaps[key],
+                monthly_emi=exact_emis[key],
+                annual_interest_rate=loan_interest_rate,
+                annual_salary=offer["expected_starting_salary"],
+            ),
+        }
 
     savings_a_vs_b = exact_gaps["B"] - exact_gaps["A"]
     emi_savings_a_vs_b = exact_emis["B"] - exact_emis["A"]

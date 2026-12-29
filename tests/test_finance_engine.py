@@ -51,6 +51,28 @@ class CompareOffersTests(unittest.TestCase):
         self.assertEqual(result["comparison"]["net_4_year_savings_a_vs_b"], 0.01)
         self.assertEqual(result["comparison"]["winner"], "A")
 
+    def test_projection_tracks_seven_year_payoff_and_cumulative_net_earnings(self):
+        result = compare_offers(self.offer_a, self.offer_b)
+        projection = result["offers"]["A"]["post_grad_projection"]
+
+        self.assertEqual(len(projection["years"]), 7)
+        self.assertEqual(projection["debt_free_year"], 7)
+        self.assertEqual(projection["years"][-1]["remaining_loan_balance"], 0)
+        self.assertAlmostEqual(
+            projection["years"][0]["cumulative_net_earnings"],
+            round(self.offer_a["expected_starting_salary"] - result["offers"]["A"]["monthly_emi"] * 12, 2),
+            delta=0.1,
+        )
+
+    def test_zero_debt_is_paid_off_before_projection_starts(self):
+        self.offer_a.update(annual_scholarships=15000)
+
+        result = compare_offers(self.offer_a, self.offer_a.copy())
+        projection = result["offers"]["A"]["post_grad_projection"]
+
+        self.assertEqual(projection["debt_free_year"], 0)
+        self.assertTrue(all(year["debt_free"] for year in projection["years"]))
+
 
 if __name__ == "__main__":
     unittest.main()

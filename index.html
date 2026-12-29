@@ -4,17 +4,165 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EduPath — Student Education Finance & Scholarship Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      background: #070B14;
+      color: #e8edf8;
+      --panel: rgba(15, 23, 42, .78);
+      --line: rgba(148, 163, 184, .14);
+      --muted: #91a0b9;
+      --indigo: #818cf8;
+      --mint: #57e3bd;
+    }
+    * { box-sizing: border-box; }
+    .hidden { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      position: relative;
+      isolation: isolate;
+      background: #070B14 !important;
+      color: #e8edf8 !important;
+      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif !important;
+      letter-spacing: -.012em;
+    }
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% -18%, rgba(99, 102, 241, .2), transparent 49%);
+      content: "";
+      pointer-events: none;
+    }
+    main { max-width: 1280px !important; }
+    main > header {
+      min-height: 150px;
+      padding: 28px 30px !important;
+      border: 1px solid rgba(148, 163, 184, .15) !important;
+      border-radius: 24px;
+      background: radial-gradient(ellipse at 12% 0%, rgba(99, 102, 241, .18), transparent 48%), rgba(11, 17, 31, .88);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .22);
+    }
+    main > header h1 { color: #c7d2fe !important; letter-spacing: -.06em; }
+    main > header p { color: #9aa8c2 !important; }
+    .glass-card, .bg-slate-900 {
+      border: 1px solid var(--line) !important;
+      background: var(--panel) !important;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .16);
+      backdrop-filter: blur(18px);
+      transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .glass-card:hover, .bg-slate-900:hover {
+      border-color: rgba(129, 140, 248, .3) !important;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, .23);
+    }
+    button, a, input, select { font: inherit; }
+    button { cursor: pointer; transition: transform .18s ease, filter .18s ease, border-color .18s ease; }
+    button:hover { filter: brightness(1.11); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid #a5b4fc;
+      outline-offset: 3px;
+    }
+    button[type="submit"], .primary-action {
+      border: 1px solid rgba(199, 210, 254, .22) !important;
+      background: linear-gradient(115deg, #4f46e5, #7c3aed 58%, #a855f7) !important;
+      box-shadow: 0 8px 26px rgba(99, 102, 241, .28);
+    }
+    input:not([type="range"]), select {
+      border-color: rgba(148, 163, 184, .2) !important;
+      background: rgba(7, 11, 20, .72) !important;
+    }
+    input[type="range"] {
+      height: 7px;
+      border-radius: 999px;
+      appearance: none;
+      background: linear-gradient(90deg, #6366f1, #a855f7) !important;
+      box-shadow: 0 0 14px rgba(129, 140, 248, .24);
+      cursor: ew-resize;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      width: 18px; height: 18px; border: 3px solid #dbeafe; border-radius: 50%;
+      appearance: none; background: #6366f1; box-shadow: 0 0 0 4px rgba(129, 140, 248, .22), 0 0 20px #818cf8;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 13px; height: 13px; border: 3px solid #dbeafe; border-radius: 50%;
+      background: #6366f1; box-shadow: 0 0 0 4px rgba(129, 140, 248, .22), 0 0 20px #818cf8;
+    }
+    .value-pill {
+      display: inline-flex; align-items: center; margin-left: .35rem; padding: .18rem .55rem;
+      border: 1px solid rgba(129, 140, 248, .28); border-radius: 999px;
+      background: rgba(79, 70, 229, .14); color: #c7d2fe; font-size: .75rem; white-space: nowrap;
+    }
+    .top-nav {
+      display: flex; gap: .55rem; overflow-x: auto; margin: -1.2rem 0 1.5rem;
+      padding: .65rem; border: 1px solid var(--line); border-radius: 16px;
+      background: rgba(10, 15, 28, .84); scrollbar-width: thin;
+    }
+    .top-nav a {
+      flex: 0 0 auto; padding: .65rem .9rem; border-radius: 10px;
+      color: #aab6cb; font-size: .78rem; font-weight: 600; text-decoration: none;
+    }
+    .top-nav a:hover { background: rgba(99, 102, 241, .15); color: #e0e7ff; }
+    .section-heading { display: flex; align-items: center; gap: .65rem; letter-spacing: -.025em; }
+    .icon-box {
+      display: inline-grid; flex: 0 0 auto; width: 2rem; height: 2rem; place-items: center;
+      border: 1px solid rgba(129, 140, 248, .22); border-radius: 10px;
+      background: rgba(99, 102, 241, .13); color: #a5b4fc;
+    }
+    .icon-box svg { width: 17px; height: 17px; }
+    .kpi-card { min-height: 120px; }
+    .kpi-badge {
+      display: inline-block; margin-top: .75rem; padding: .2rem .55rem;
+      border-radius: 999px; font-size: .64rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    }
+    .badge-rose { background: rgba(244, 63, 94, .12); color: #fda4af; }
+    .badge-amber { background: rgba(245, 158, 11, .13); color: #fcd34d; }
+    .badge-emerald { background: rgba(16, 185, 129, .13); color: #6ee7b7; }
+    .scholarship-card { border: 1px solid var(--line); background: rgba(8, 13, 25, .6); }
+    .chart-fallback svg, .projection-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart-fallback text, .projection-chart text { fill: #aab6cb; font: 11px "Plus Jakarta Sans", sans-serif; }
+    .projection-legend { display: flex; flex-wrap: wrap; gap: .7rem 1rem; color: #aab6cb; font-size: .7rem; }
+    .projection-legend span::before {
+      display: inline-block; width: .55rem; height: .55rem; margin-right: .4rem; border-radius: 50%; content: ""; background: var(--legend);
+    }
+    dialog {
+      width: min(94vw, 620px); max-height: 85vh; padding: 0; overflow: auto;
+      border: 1px solid rgba(148, 163, 184, .22); border-radius: 20px;
+      background: #0c1220; color: #e8edf8; box-shadow: 0 30px 100px rgba(0, 0, 0, .6);
+    }
+    dialog::backdrop { background: rgba(2, 6, 15, .76); backdrop-filter: blur(6px); }
+    .toast {
+      position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 20; max-width: min(90vw, 420px);
+      padding: .85rem 1rem; border: 1px solid rgba(110, 231, 183, .28); border-radius: 12px;
+      background: #10251f; color: #bbf7d0; box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+    }
+    @media (max-width: 640px) {
+      main { padding: 1rem !important; }
+      main > header { padding: 1.2rem !important; border-radius: 18px; }
+      .top-nav { margin-top: -1rem; }
+    }
+  </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
   <main class="max-w-5xl mx-auto p-6">
     <header class="mb-8 border-b border-slate-800 pb-4 flex flex-wrap gap-4 justify-between items-center">
       <div>
+        <p class="text-[11px] uppercase tracking-[.2em] text-indigo-300 font-bold mb-2">Your next chapter, mapped</p>
         <h1 class="text-3xl font-bold text-indigo-400">EduPath</h1>
-        <p class="text-slate-400 text-sm">College cost planner, scholarship matcher & loan simulator</p>
+        <p class="text-slate-400 text-sm mt-2">A clearer path from college costs to confident decisions.</p>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="copyParentPlan" type="button" class="primary-action rounded-lg px-4 py-2.5 text-xs font-bold text-white inline-flex items-center gap-2">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+          Copy Plan for Parents
+        </button>
         <span class="text-xs bg-indigo-950 text-indigo-300 border border-indigo-700 px-3 py-1 rounded-full">Currency</span>
         <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden" role="group" aria-label="Display currency">
           <button id="usdToggle" type="button" class="px-3 py-2 text-sm bg-indigo-600" aria-pressed="true">USD ($)</button>
@@ -23,9 +171,18 @@
       </div>
     </header>
 
+    <nav class="top-nav" aria-label="Quick jump">
+      <a href="#planner">Cost &amp; Aid Planner</a>
+      <a href="#offerComparator">Offer A vs. B Comparator</a>
+      <a href="#scholarshipMatches">Scholarship Matches</a>
+    </nav>
+
     <div class="grid md:grid-cols-3 gap-6">
       <form id="planForm" class="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-4">
-        <h2 class="font-semibold text-lg text-white">1. Student & Cost Profile</h2>
+        <h2 id="planner" class="section-heading font-semibold text-lg text-white scroll-mt-5">
+          <span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/><path d="M16 6h3v3"/></svg></span>
+          Cost &amp; Aid Planner
+        </h2>
         <div>
           <label for="country" class="text-xs text-slate-400">Citizenship</label>
           <select id="country" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm">
@@ -68,19 +225,20 @@
           </div>
         </div>
         <div>
-          <label for="tuition" class="text-xs text-slate-400">Annual tuition (<span class="currency-symbol">$</span>): <span id="tuitionVal" class="text-indigo-400 font-bold"></span></label>
+          <label for="tuition" class="text-xs text-slate-400">Annual tuition <span id="tuitionVal" class="value-pill"></span></label>
           <input id="tuition" type="range" min="1000" max="50000" step="500" value="12000" class="currency-input w-full accent-indigo-500" />
         </div>
         <div>
-          <label for="living" class="text-xs text-slate-400">Annual living / hostel (<span class="currency-symbol">$</span>): <span id="livingVal" class="text-indigo-400 font-bold"></span></label>
+          <label for="living" class="text-xs text-slate-400">Annual living / hostel <span id="livingVal" class="value-pill"></span></label>
           <input id="living" type="range" min="1000" max="25000" step="500" value="6000" class="currency-input w-full accent-indigo-500" />
         </div>
         <div>
-          <label for="scholarship" class="text-xs text-slate-400">What-if annual scholarship (<span class="currency-symbol">$</span>): <span id="scholVal" class="text-emerald-400 font-bold"></span></label>
+          <label for="scholarship" class="text-xs text-slate-400">What-if annual scholarship <span id="scholVal" class="value-pill"></span></label>
           <input id="scholarship" type="range" min="0" max="30000" step="500" value="2500" class="currency-input w-full accent-emerald-500" />
         </div>
         <p class="text-[11px] leading-relaxed text-slate-500">Display conversion uses a fixed estimate of $1 = ₹83.50. Amounts sent to the API and used in calculations are normalized to USD.</p>
-        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition">
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition inline-flex justify-center items-center gap-2">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
           Simulate & Match Aid
         </button>
         <p id="modeStatus" class="text-xs text-slate-400" role="status" aria-live="polite"></p>
@@ -88,34 +246,37 @@
 
       <section class="md:col-span-2 space-y-6" aria-label="Analysis results">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
-            <p class="text-xs text-slate-400">4-Year Net Funding Gap</p>
+          <div class="bg-slate-900 kpi-card p-4 rounded-xl border border-slate-800">
+            <p class="section-heading text-xs text-slate-400"><span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5.5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>4-Year Net Funding Gap</p>
             <p id="gapMetric" class="text-2xl font-bold text-rose-400 mt-1">—</p>
+            <span class="kpi-badge badge-rose">Funding to cover</span>
           </div>
-          <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
-            <p class="text-xs text-slate-400">Est. Monthly Loan EMI</p>
+          <div class="bg-slate-900 kpi-card p-4 rounded-xl border border-slate-800">
+            <p class="section-heading text-xs text-slate-400"><span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span>Est. Monthly Loan EMI</p>
             <p id="emiMetric" class="text-2xl font-bold text-amber-400 mt-1">—</p>
+            <span class="kpi-badge badge-amber">Monthly repayment</span>
           </div>
-          <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
-            <p class="text-xs text-slate-400">Debt-to-Income Ratio</p>
+          <div class="bg-slate-900 kpi-card p-4 rounded-xl border border-slate-800">
+            <p class="section-heading text-xs text-slate-400"><span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h16"/><path d="M8 15v-3m4 3V8m4 7v-5"/></svg></span>Debt-to-Income Ratio</p>
             <p id="dtiMetric" class="text-2xl font-bold text-emerald-400 mt-1">—</p>
+            <span class="kpi-badge badge-emerald">Affordability signal</span>
           </div>
         </div>
 
         <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
-          <h3 class="text-sm font-semibold text-slate-300 mb-3">Annual Gross Cost vs. Net Out-of-Pocket</h3>
+          <h3 class="section-heading text-sm font-semibold text-slate-300 mb-3"><span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V9h4v11m3 0V4h4v16m3 0v-7h4v7"/></svg></span>Annual Gross Cost vs. Net Out-of-Pocket</h3>
           <canvas id="costChart" height="110" aria-label="Annual cost chart"></canvas>
-          <p id="costChartFallback" class="hidden text-xs text-slate-400">Chart.js is unavailable offline; the financial metrics remain available.</p>
+          <div id="costChartFallback" class="chart-fallback hidden" role="img" aria-label="Annual cost chart"></div>
         </div>
 
-        <div class="grid md:grid-cols-2 gap-4">
+        <div id="scholarshipMatches" class="grid md:grid-cols-2 gap-4 scroll-mt-5">
           <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
-            <h3 class="text-sm font-semibold text-emerald-400 mb-2">Potential Scholarship Matches</h3>
+            <h3 class="section-heading text-sm font-semibold text-emerald-400 mb-2"><span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg></span>Potential Scholarship Matches</h3>
             <p class="text-[11px] text-slate-500 mb-3">Matches are preliminary. Confirm citizenship, degree-level, course, and current-cycle conditions on each official page.</p>
             <ul id="scholarshipList" class="space-y-2 text-xs text-slate-300"></ul>
           </div>
           <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
-            <h3 class="text-sm font-semibold text-indigo-400 mb-2">Gemini AI Strategy</h3>
+            <h3 class="section-heading text-sm font-semibold text-indigo-400 mb-2"><span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 12 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg></span>Gemini AI Strategy</h3>
             <div id="aiAdvice" class="text-xs text-slate-300 whitespace-pre-line leading-relaxed">Click “Simulate & Match Aid” to run analysis.</div>
           </div>
         </div>
@@ -125,7 +286,10 @@
     <section id="offerComparator" class="mt-8 bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-5" aria-labelledby="compareHeading">
       <div class="flex flex-wrap gap-3 justify-between items-center">
         <div>
-          <h2 id="compareHeading" class="text-xl font-semibold text-white">Compare Two College Offers (Offer A vs. Offer B)</h2>
+          <h2 id="compareHeading" class="section-heading text-xl font-semibold text-white">
+            <span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/><path d="M6 9h2m8 0h2M6 13h2m8 0h2"/></svg></span>
+            Offer A vs. Offer B Comparator
+          </h2>
           <p class="text-xs text-slate-400 mt-1">Compare four-year costs and estimated loan impact. Amounts follow the USD / INR display switch above.</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -174,7 +338,10 @@
             </label>
           </div>
         </fieldset>
-        <button type="submit" class="md:col-span-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition">Compare Offers</button>
+        <button type="submit" class="md:col-span-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition inline-flex justify-center items-center gap-2">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17"><path d="M8 7h12M8 12h12M8 17h12M3 7h.01M3 12h.01M3 17h.01"/></svg>
+          Compare Offers
+        </button>
       </form>
       <p id="compareStatus" class="text-xs text-slate-400" role="status" aria-live="polite"></p>
       <div id="comparisonResults" class="hidden space-y-4">
@@ -184,12 +351,44 @@
           <div id="offerBResults" class="rounded-lg border border-slate-700 p-4"></div>
         </div>
         <div class="rounded-lg border border-slate-800 p-4">
-          <h3 class="text-sm font-semibold text-slate-300 mb-3">Offer A vs. Offer B — Four-Year Cost & Loan Interest</h3>
+          <h3 class="section-heading text-sm font-semibold text-slate-300 mb-3"><span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5m0 14h16"/><path d="m7 15 3-4 3 2 4-6"/></svg></span>Offer A vs. Offer B — Four-Year Cost & Loan Interest</h3>
           <canvas id="compareChart" height="100" aria-label="Grouped bar chart comparing gross cost, net funding gap, and total interest for both offers"></canvas>
-          <p id="compareChartFallback" class="hidden text-xs text-slate-400">Chart.js is unavailable offline; the offer metrics above remain available.</p>
+          <div id="compareChartFallback" class="chart-fallback hidden" role="img" aria-label="Grouped bar chart comparing both offers"></div>
         </div>
+        <section class="rounded-xl border border-slate-800 bg-slate-950/60 p-4" aria-labelledby="projectionHeading">
+          <div class="mb-4">
+            <h3 id="projectionHeading" class="section-heading text-sm font-semibold text-slate-200">
+              <span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M4.9 5.7l2 2"/></svg></span>
+              7-Year Post-Grad Payoff &amp; Break-Even
+            </h3>
+            <p class="mt-2 text-[11px] leading-relaxed text-slate-500">Flat starting salary and the selected loan terms are held constant. Net earnings are salary less loan payments; the timeline excludes taxes and raises.</p>
+          </div>
+          <div id="projectionSummary" class="grid sm:grid-cols-2 gap-3 mb-4"></div>
+          <div id="projectionChart" class="projection-chart" role="img" aria-label="Seven-year cumulative net earnings and remaining loan balance chart"></div>
+          <div class="projection-legend mt-3">
+            <span style="--legend:#818cf8">Offer A net earnings</span>
+            <span style="--legend:#c4b5fd">Offer A loan balance</span>
+            <span style="--legend:#34d399">Offer B net earnings</span>
+            <span style="--legend:#6ee7b7">Offer B loan balance</span>
+          </div>
+        </section>
       </div>
     </section>
+    <dialog id="essayModal" aria-labelledby="essayModalTitle">
+      <div class="p-5 sm:p-7">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-[10px] uppercase tracking-[.18em] text-indigo-300 font-bold">Scholarship action plan</p>
+            <h2 id="essayModalTitle" class="mt-2 text-xl font-bold text-white">Essay outline &amp; checklist</h2>
+            <p id="essayScholarshipName" class="mt-1 text-sm text-slate-400"></p>
+          </div>
+          <button id="closeEssayModal" type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300" aria-label="Close essay plan">Close</button>
+        </div>
+        <p id="essayStatus" class="mt-5 text-xs text-slate-400" role="status" aria-live="polite"></p>
+        <div id="essayPlanContent" class="mt-3 space-y-4"></div>
+      </div>
+    </dialog>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </main>
 
   <script>
@@ -267,18 +466,18 @@
 
     function updateInputCurrency() {
       const factor = rateFor(currency);
+      for (const [id, bounds] of Object.entries(rangeBoundsUSD)) {
+        const input = document.getElementById(id);
+        input.min = String(bounds.min * factor);
+        input.max = String(bounds.max * factor);
+        input.step = String(bounds.step * factor);
+      }
       for (const id of Object.keys(valuesUSD)) {
         const input = document.getElementById(id);
         input.value = (valuesUSD[id] * factor).toFixed(0);
       }
       for (const id of Object.keys(compareValuesUSD)) {
         document.getElementById(id).value = (compareValuesUSD[id] * factor).toFixed(0);
-      }
-      for (const [id, bounds] of Object.entries(rangeBoundsUSD)) {
-        const input = document.getElementById(id);
-        input.min = String(bounds.min * factor);
-        input.max = String(bounds.max * factor);
-        input.step = String(bounds.step * factor);
       }
       document.querySelectorAll(".currency-symbol").forEach((el) => {
         el.textContent = currency === "INR" ? "₹" : "$";
@@ -350,7 +549,13 @@
         total_interest_paid: round2(Math.max(0, emi * months - fundingGap)),
         debt_to_income_ratio: offer.expected_starting_salary > 0
           ? Math.round((emi * 12 / offer.expected_starting_salary) * 1000) / 10
-          : 0
+          : 0,
+        post_grad_projection: calculateProjection(
+          fundingGap,
+          emi,
+          payload.loan_interest_rate,
+          offer.expected_starting_salary
+        )
       };
     }
 
@@ -385,6 +590,35 @@
 
     function roundCurrency(value) {
       return Math.round(value * 100) / 100;
+    }
+
+    function calculateProjection(principal, monthlyEmi, annualInterestRate, annualSalary) {
+      let balance = principal;
+      const monthlyRate = annualInterestRate / 100 / 12;
+      let cumulativeNetEarnings = 0;
+      let debtFreeYear = balance <= 0 ? 0 : null;
+      const years = [];
+      for (let year = 1; year <= 7; year += 1) {
+        let annualPayments = 0;
+        for (let month = 0; month < 12 && balance > 0; month += 1) {
+          const interest = balance * monthlyRate;
+          const payment = Math.min(monthlyEmi, balance + interest);
+          balance = Math.max(0, balance + interest - payment);
+          annualPayments += payment;
+        }
+        cumulativeNetEarnings += annualSalary - annualPayments;
+        if (balance <= 0.005) {
+          balance = 0;
+          if (debtFreeYear === null) debtFreeYear = year;
+        }
+        years.push({
+          year,
+          cumulative_net_earnings: roundCurrency(cumulativeNetEarnings),
+          remaining_loan_balance: roundCurrency(balance),
+          debt_free: balance === 0
+        });
+      }
+      return { debt_free_year: debtFreeYear, years };
     }
 
     function getPayload() {
@@ -462,6 +696,102 @@
       });
     }
 
+    function fallbackEssayPlan(item) {
+      const field = document.getElementById("field").selectedOptions[0].textContent;
+      return {
+        scholarship_name: item.name,
+        outline: [
+          {
+            title: "1. Open with a specific moment",
+            prompt: `Describe a real experience that shaped your interest in ${field}. Use one concrete detail, then connect it to the person you hope to become.`
+          },
+          {
+            title: "2. Show your work and your impact",
+            prompt: "Choose one project, responsibility, or obstacle. Explain what you did, what changed, and what you learned; include measurable details where you can."
+          },
+          {
+            title: "3. Connect this award to your next step",
+            prompt: `Explain why ${item.name} fits your goals, how it would reduce an education cost, and what you plan to contribute to your community.`
+          }
+        ],
+        required_documents: [
+          "Current transcript or latest academic results",
+          "Proof of enrollment or admission, if available",
+          "Household income documents requested by the scholarship",
+          "One-page activities, work, or service résumé",
+          "Recommendation contact details or letter, if required"
+        ],
+        eligibility_notes: [item.summary, item.eligibility_note].filter(Boolean)
+      };
+    }
+
+    function renderEssayPlan(plan) {
+      const content = document.getElementById("essayPlanContent");
+      content.replaceChildren();
+      const outlineHeading = document.createElement("h3");
+      outlineHeading.className = "text-sm font-bold text-indigo-200";
+      outlineHeading.textContent = "Three-part essay structure";
+      content.append(outlineHeading);
+      plan.outline.forEach((part) => {
+        const card = document.createElement("section");
+        card.className = "rounded-xl border border-slate-800 bg-slate-950/60 p-4";
+        const title = document.createElement("h4");
+        title.className = "text-sm font-semibold text-white";
+        title.textContent = part.title;
+        const prompt = document.createElement("p");
+        prompt.className = "mt-2 text-xs leading-relaxed text-slate-300";
+        prompt.textContent = part.prompt;
+        card.append(title, prompt);
+        content.append(card);
+      });
+
+      const checklistTitle = document.createElement("h3");
+      checklistTitle.className = "pt-2 text-sm font-bold text-emerald-200";
+      checklistTitle.textContent = "Documents to prepare";
+      const checklist = document.createElement("ul");
+      checklist.className = "grid sm:grid-cols-2 gap-2 text-xs text-slate-300";
+      plan.required_documents.forEach((documentName) => {
+        const item = document.createElement("li");
+        item.className = "rounded-lg border border-slate-800 p-3";
+        item.textContent = `□ ${documentName}`;
+        checklist.append(item);
+      });
+      content.append(checklistTitle, checklist);
+      if (plan.eligibility_notes.length) {
+        const notes = document.createElement("p");
+        notes.className = "text-[11px] leading-relaxed text-slate-500";
+        notes.textContent = `Eligibility reminder: ${plan.eligibility_notes.join(" ")}`;
+        content.append(notes);
+      }
+    }
+
+    async function openEssayPlan(item) {
+      const modal = document.getElementById("essayModal");
+      document.getElementById("essayScholarshipName").textContent = item.name;
+      document.getElementById("essayStatus").textContent = "Building a tailored outline…";
+      document.getElementById("essayPlanContent").replaceChildren();
+      modal.showModal();
+      try {
+        const response = await fetch("/api/essay-plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scholarship_name: item.name,
+            field_of_study: document.getElementById("field").value,
+            summary: item.summary,
+            eligibility_note: item.eligibility_note
+          })
+        });
+        if (!response.ok) throw new Error(`Essay plan API returned ${response.status}`);
+        const plan = await response.json();
+        renderEssayPlan(plan);
+        document.getElementById("essayStatus").textContent = "Tailored outline and checklist ready.";
+      } catch {
+        renderEssayPlan(fallbackEssayPlan(item));
+        document.getElementById("essayStatus").textContent = "Using the built-in offline outline and checklist.";
+      }
+    }
+
     function renderScholarships(items) {
       const list = document.getElementById("scholarshipList");
       list.replaceChildren();
@@ -474,7 +804,7 @@
       }
       items.forEach((item) => {
         const row = document.createElement("li");
-        row.className = "p-2 bg-slate-800 rounded";
+        row.className = "scholarship-card rounded-xl p-3";
         const title = document.createElement("strong");
         title.textContent = item.name;
         const amount = item.amount_per_year === null
@@ -489,9 +819,128 @@
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = "Official eligibility details";
-        row.append(title, document.createTextNode(` (${amount}; ${item.award_type})`), document.createElement("br"), details, link);
+        const action = document.createElement("button");
+        action.type = "button";
+        action.className = "primary-action mt-3 rounded-lg px-3 py-2 text-[11px] font-bold text-white inline-flex items-center gap-2";
+        action.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>Draft Essay & Checklist';
+        action.addEventListener("click", () => openEssayPlan(item));
+        row.append(title, document.createTextNode(` (${amount}; ${item.award_type})`), document.createElement("br"), details, link, action);
         list.append(row);
       });
+    }
+
+    function svgNode(name, attributes = {}, text = "") {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+      Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function renderNativeBarChart(container, labels, datasets) {
+      const width = 780;
+      const height = 270;
+      const plot = { left: 68, right: 18, top: 24, bottom: 56 };
+      const plotWidth = width - plot.left - plot.right;
+      const plotHeight = height - plot.top - plot.bottom;
+      const values = datasets.flatMap((dataset) => dataset.data);
+      const maximum = Math.max(1, ...values);
+      const svg = svgNode("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Bar chart" });
+      for (let tick = 0; tick <= 4; tick += 1) {
+        const value = maximum * tick / 4;
+        const y = plot.top + plotHeight * (1 - tick / 4);
+        svg.append(svgNode("line", { x1: plot.left, x2: width - plot.right, y1: y, y2: y, stroke: "#263247", "stroke-width": 1 }));
+        svg.append(svgNode("text", { x: plot.left - 10, y: y + 4, "text-anchor": "end" }, formatDisplayedMoney(value)));
+      }
+      const groupWidth = plotWidth / labels.length;
+      const barWidth = Math.min(42, groupWidth / (datasets.length + 1));
+      labels.forEach((label, labelIndex) => {
+        const center = plot.left + groupWidth * (labelIndex + .5);
+        datasets.forEach((dataset, datasetIndex) => {
+          const value = dataset.data[labelIndex] || 0;
+          const barHeight = Math.max(0, value / maximum * plotHeight);
+          const x = center + (datasetIndex - (datasets.length - 1) / 2) * (barWidth + 5) - barWidth / 2;
+          const y = plot.top + plotHeight - barHeight;
+          const bar = svgNode("rect", { x, y, width: barWidth, height: barHeight, rx: 5, fill: dataset.backgroundColor, opacity: .88 });
+          bar.append(svgNode("title", {}, `${dataset.label}: ${formatDisplayedMoney(value)}`));
+          svg.append(bar);
+        });
+        svg.append(svgNode("text", { x: center, y: height - 31, "text-anchor": "middle" }, label));
+      });
+      datasets.forEach((dataset, index) => {
+        const x = plot.left + index * 190;
+        svg.append(svgNode("rect", { x, y: height - 15, width: 9, height: 9, rx: 2, fill: dataset.backgroundColor }));
+        svg.append(svgNode("text", { x: x + 14, y: height - 7 }, dataset.label));
+      });
+      container.replaceChildren(svg);
+    }
+
+    function renderProjection(result) {
+      const { A: offerA, B: offerB } = result.offers;
+      const projectionA = offerA.post_grad_projection;
+      const projectionB = offerB.post_grad_projection;
+      const summary = document.getElementById("projectionSummary");
+      summary.replaceChildren();
+      [
+        ["A", offerA, projectionA, "#a5b4fc"],
+        ["B", offerB, projectionB, "#6ee7b7"]
+      ].forEach(([label, offer, projection, color]) => {
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-slate-800 bg-slate-950/60 p-3";
+        const heading = document.createElement("p");
+        heading.className = "text-xs font-bold";
+        heading.style.color = color;
+        heading.textContent = `Offer ${label} · ${offer.college_name}`;
+        const payoff = document.createElement("p");
+        payoff.className = "mt-2 text-sm font-semibold text-white";
+        payoff.textContent = projection.debt_free_year === 0
+          ? "Debt-free at graduation"
+          : projection.debt_free_year === null
+            ? "Not debt-free within 7 years"
+            : `Debt-free in post-grad year ${projection.debt_free_year}`;
+        const balance = document.createElement("p");
+        balance.className = "mt-1 text-[11px] text-slate-400";
+        balance.textContent = `Year 7 balance: ${formatMoney(projection.years[6].remaining_loan_balance, currency)} · Year 7 net earnings: ${formatMoney(projection.years[6].cumulative_net_earnings, currency)}`;
+        card.append(heading, payoff, balance);
+        summary.append(card);
+      });
+
+      const series = [
+        { name: "Offer A net earnings", color: "#818cf8", values: [0, ...projectionA.years.map((point) => point.cumulative_net_earnings)] },
+        { name: "Offer A loan balance", color: "#c4b5fd", values: [offerA.net_funding_gap, ...projectionA.years.map((point) => point.remaining_loan_balance)] },
+        { name: "Offer B net earnings", color: "#34d399", values: [0, ...projectionB.years.map((point) => point.cumulative_net_earnings)] },
+        { name: "Offer B loan balance", color: "#6ee7b7", values: [offerB.net_funding_gap, ...projectionB.years.map((point) => point.remaining_loan_balance)] }
+      ];
+      const width = 800;
+      const height = 270;
+      const plot = { left: 68, right: 20, top: 20, bottom: 38 };
+      const plotWidth = width - plot.left - plot.right;
+      const plotHeight = height - plot.top - plot.bottom;
+      const allValues = series.flatMap((item) => item.values);
+      const minimum = Math.min(0, ...allValues);
+      const maximum = Math.max(1, ...allValues);
+      const range = maximum - minimum || 1;
+      const yFor = (value) => plot.top + (maximum - value) / range * plotHeight;
+      const xFor = (index) => plot.left + index / 7 * plotWidth;
+      const svg = svgNode("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Cumulative net earnings and loan balance over seven years after graduation" });
+      for (let tick = 0; tick <= 4; tick += 1) {
+        const value = minimum + range * tick / 4;
+        const y = yFor(value);
+        svg.append(svgNode("line", { x1: plot.left, x2: width - plot.right, y1: y, y2: y, stroke: "#263247", "stroke-width": 1 }));
+        svg.append(svgNode("text", { x: plot.left - 10, y: y + 4, "text-anchor": "end" }, formatDisplayedMoney(value)));
+      }
+      for (let year = 0; year <= 7; year += 1) {
+        svg.append(svgNode("text", { x: xFor(year), y: height - 10, "text-anchor": "middle" }, year === 0 ? "Grad" : `Y${year}`));
+      }
+      series.forEach((item) => {
+        const points = item.values.map((value, index) => `${xFor(index)},${yFor(value)}`).join(" ");
+        svg.append(svgNode("polyline", { points, fill: "none", stroke: item.color, "stroke-width": 2.5, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+        item.values.forEach((value, index) => {
+          const point = svgNode("circle", { cx: xFor(index), cy: yFor(value), r: 3, fill: item.color });
+          point.append(svgNode("title", {}, `${item.name}, ${index === 0 ? "graduation" : `year ${index}`}: ${formatDisplayedMoney(value)}`));
+          svg.append(point);
+        });
+      });
+      document.getElementById("projectionChart").replaceChildren(svg);
     }
 
     function renderResults(result) {
@@ -520,6 +969,11 @@
       if (typeof Chart === "undefined") {
         canvas.classList.add("hidden");
         chartFallback.classList.remove("hidden");
+        renderNativeBarChart(
+          chartFallback,
+          f.yearly_breakdown.map((year) => year.year),
+          datasets
+        );
         return;
       }
       canvas.classList.remove("hidden");
@@ -595,12 +1049,25 @@
       renderOfferCard("offerAResults", "Offer A", offerA);
       renderOfferCard("offerBResults", "Offer B", offerB);
       document.getElementById("comparisonResults").classList.remove("hidden");
+      renderProjection(result);
 
       const canvas = document.getElementById("compareChart");
       const fallback = document.getElementById("compareChartFallback");
       if (typeof Chart === "undefined") {
         canvas.classList.add("hidden");
         fallback.classList.remove("hidden");
+        renderNativeBarChart(fallback, ["Gross cost", "Funding gap", "Interest"], [
+          {
+            label: `Offer A · ${offerA.college_name}`,
+            data: [offerA.gross_total_cost, offerA.net_funding_gap, offerA.total_interest_paid].map(usdToDisplay),
+            backgroundColor: "#818cf8"
+          },
+          {
+            label: `Offer B · ${offerB.college_name}`,
+            data: [offerB.gross_total_cost, offerB.net_funding_gap, offerB.total_interest_paid].map(usdToDisplay),
+            backgroundColor: "#34d399"
+          }
+        ]);
         return;
       }
       canvas.classList.remove("hidden");
@@ -739,6 +1206,72 @@
       }
     }
 
+    function scheduleSimulation() {
+      clearTimeout(updateTimer);
+      updateTimer = setTimeout(runSimulation, 220);
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      toast.style.borderColor = isError ? "rgba(251, 113, 133, .4)" : "rgba(110, 231, 183, .28)";
+      toast.style.background = isError ? "#2a1219" : "#10251f";
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.add("hidden"), 3200);
+    }
+
+    function buildParentSummary() {
+      if (!lastResult || !lastComparison) return "";
+      const financials = lastResult.financials;
+      const offerA = lastComparison.offers.A;
+      const offerB = lastComparison.offers.B;
+      const comparison = lastComparison.comparison;
+      const savingsOffer = comparison.winner === "B" ? "Offer B" : "Offer A";
+      const savings = comparison.winner === "tie"
+        ? "Offers A and B have the same estimated net cost."
+        : `${savingsOffer} saves ${formatPreciseMoney(Math.abs(comparison.net_4_year_savings_a_vs_b))} over four years and ${formatPreciseMoney(Math.abs(comparison.monthly_emi_savings_a_vs_b))}/month in EMI.`;
+      const grants = lastResult.matched_scholarships
+        .filter((item) => item.award_type === "grant")
+        .slice(0, 3)
+        .map((item) => `${item.name}${item.amount_per_year === null ? "" : ` (${formatNativeMoney(item.amount_per_year, item.currency)}/yr)`}`);
+      return [
+        "EduPath college plan",
+        `Planner four-year gross cost: ${formatMoney(financials.gross_total_cost)}; net funding gap: ${formatMoney(financials.net_funding_gap)}.`,
+        `Estimated planner EMI: ${formatMoney(financials.monthly_emi)}/month.`,
+        `Offer A (${offerA.college_name}): ${formatMoney(offerA.gross_total_cost)} gross cost; ${formatMoney(offerA.net_funding_gap)} funding gap; ${formatMoney(offerA.monthly_emi)}/month EMI.`,
+        `Offer B (${offerB.college_name}): ${formatMoney(offerB.gross_total_cost)} gross cost; ${formatMoney(offerB.net_funding_gap)} funding gap; ${formatMoney(offerB.monthly_emi)}/month EMI.`,
+        savings,
+        `Top matched grants: ${grants.length ? grants.join("; ") : "No grant matches yet."}`
+      ].join("\n");
+    }
+
+    async function copyParentSummary() {
+      const summary = buildParentSummary();
+      if (!summary) {
+        showToast("Plan summary is still loading. Try again in a moment.", true);
+        return;
+      }
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(summary);
+        } else {
+          const field = document.createElement("textarea");
+          field.value = summary;
+          field.style.position = "fixed";
+          field.style.opacity = "0";
+          document.body.append(field);
+          field.select();
+          const copied = document.execCommand("copy");
+          field.remove();
+          if (!copied) throw new Error("Clipboard copy was declined by the browser.");
+        }
+        showToast("Parent summary copied to your clipboard.");
+      } catch {
+        showToast("Could not copy automatically. Check browser clipboard permissions.", true);
+      }
+    }
+
     document.getElementById("planForm").addEventListener("submit", (event) => {
       event.preventDefault();
       runSimulation();
@@ -752,20 +1285,28 @@
     document.getElementById("usdToggle").addEventListener("click", () => {
       currency = "USD";
       updateInputCurrency();
+      runSimulation();
+      runComparison();
     });
     document.getElementById("inrToggle").addEventListener("click", () => {
       currency = "INR";
       updateInputCurrency();
+      runSimulation();
+      runComparison();
+    });
+    document.getElementById("copyParentPlan").addEventListener("click", copyParentSummary);
+    document.getElementById("closeEssayModal").addEventListener("click", () => document.getElementById("essayModal").close());
+    document.getElementById("essayModal").addEventListener("click", (event) => {
+      if (event.target === event.currentTarget) event.currentTarget.close();
     });
     for (const id of Object.keys(valuesUSD)) {
       const input = document.getElementById(id);
       input.addEventListener("input", () => {
         captureInput(id);
-        if (backendUnavailable) renderResults(calculateLocally(getPayload()));
+        scheduleSimulation();
       });
       input.addEventListener("change", () => {
-        clearTimeout(updateTimer);
-        updateTimer = setTimeout(runSimulation, 350);
+        scheduleSimulation();
       });
     }
     for (const id of Object.keys(compareValuesUSD)) {
@@ -785,8 +1326,10 @@
       });
     });
     updateInputCurrency();
-    runSimulation();
-    runComparison();
+    document.addEventListener("DOMContentLoaded", () => {
+      runSimulation();
+      runComparison();
+    }, { once: true });
   </script>
 </body>
 </html>
