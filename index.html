@@ -105,6 +105,7 @@
         <div class="bg-slate-900 p-5 rounded-xl border border-slate-800">
           <h3 class="text-sm font-semibold text-slate-300 mb-3">Annual Gross Cost vs. Net Out-of-Pocket</h3>
           <canvas id="costChart" height="110" aria-label="Annual cost chart"></canvas>
+          <p id="costChartFallback" class="hidden text-xs text-slate-400">Chart.js is unavailable offline; the financial metrics remain available.</p>
         </div>
 
         <div class="grid md:grid-cols-2 gap-4">
@@ -120,6 +121,75 @@
         </div>
       </section>
     </div>
+
+    <section id="offerComparator" class="mt-8 bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-5" aria-labelledby="compareHeading">
+      <div class="flex flex-wrap gap-3 justify-between items-center">
+        <div>
+          <h2 id="compareHeading" class="text-xl font-semibold text-white">Compare Two College Offers (Offer A vs. Offer B)</h2>
+          <p class="text-xs text-slate-400 mt-1">Compare four-year costs and estimated loan impact. Amounts follow the USD / INR display switch above.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="sampleUsd" type="button" class="px-3 py-2 text-xs rounded-lg bg-indigo-700 hover:bg-indigo-600">Load Sample Offers (USD)</button>
+          <button id="sampleInr" type="button" class="px-3 py-2 text-xs rounded-lg bg-slate-700 hover:bg-slate-600">Load Sample Offers (INR)</button>
+        </div>
+      </div>
+      <form id="compareForm" class="grid md:grid-cols-2 gap-4">
+        <fieldset class="rounded-lg border border-slate-700 p-4 space-y-3">
+          <legend class="px-2 text-sm font-semibold text-indigo-300">Offer A</legend>
+          <label class="block text-xs text-slate-400">College name
+            <input id="offerAName" type="text" maxlength="120" value="Public / In-State University" required class="w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm text-slate-100" />
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-xs text-slate-400">Annual tuition (<span class="currency-symbol">$</span>)
+              <input id="offerATuition" class="offer-currency-input w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm text-slate-100" type="number" min="0" step="100" value="12000" required />
+            </label>
+            <label class="text-xs text-slate-400">Annual living / hostel (<span class="currency-symbol">$</span>)
+              <input id="offerALiving" class="offer-currency-input w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm text-slate-100" type="number" min="0" step="100" value="14000" required />
+            </label>
+            <label class="text-xs text-slate-400">Annual scholarships / grants (<span class="currency-symbol">$</span>)
+              <input id="offerAScholarships" class="offer-currency-input w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm text-slate-100" type="number" min="0" step="100" value="5000" required />
+            </label>
+            <label class="text-xs text-slate-400">Expected starting salary (<span class="currency-symbol">$</span>/yr)
+              <input id="offerASalary" class="offer-currency-input w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm text-slate-100" type="number" min="0" step="100" value="62000" required />
+            </label>
+          </div>
+        </fieldset>
+        <fieldset class="rounded-lg border border-slate-700 p-4 space-y-3">
+          <legend class="px-2 text-sm font-semibold text-emerald-300">Offer B</legend>
+          <label class="block text-xs text-slate-400">College name
+            <input id="offerBName" type="text" maxlength="120" value="Private / Out-of-State College" required class="w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm text-slate-100" />
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-xs text-slate-400">Annual tuition (<span class="currency-symbol">$</span>)
+              <input id="offerBTuition" class="offer-currency-input w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm text-slate-100" type="number" min="0" step="100" value="38000" required />
+            </label>
+            <label class="text-xs text-slate-400">Annual living / hostel (<span class="currency-symbol">$</span>)
+              <input id="offerBLiving" class="offer-currency-input w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm text-slate-100" type="number" min="0" step="100" value="18000" required />
+            </label>
+            <label class="text-xs text-slate-400">Annual scholarships / grants (<span class="currency-symbol">$</span>)
+              <input id="offerBScholarships" class="offer-currency-input w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm text-slate-100" type="number" min="0" step="100" value="20000" required />
+            </label>
+            <label class="text-xs text-slate-400">Expected starting salary (<span class="currency-symbol">$</span>/yr)
+              <input id="offerBSalary" class="offer-currency-input w-full mt-1 bg-slate-800 border border-slate-700 rounded p-2 text-sm text-slate-100" type="number" min="0" step="100" value="76000" required />
+            </label>
+          </div>
+        </fieldset>
+        <button type="submit" class="md:col-span-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg transition">Compare Offers</button>
+      </form>
+      <p id="compareStatus" class="text-xs text-slate-400" role="status" aria-live="polite"></p>
+      <div id="comparisonResults" class="hidden space-y-4">
+        <p id="comparisonBadge" class="rounded-lg border border-indigo-700 bg-indigo-950 px-4 py-3 text-sm font-semibold text-indigo-200" role="status" aria-live="polite"></p>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div id="offerAResults" class="rounded-lg border border-slate-700 p-4"></div>
+          <div id="offerBResults" class="rounded-lg border border-slate-700 p-4"></div>
+        </div>
+        <div class="rounded-lg border border-slate-800 p-4">
+          <h3 class="text-sm font-semibold text-slate-300 mb-3">Offer A vs. Offer B — Four-Year Cost & Loan Interest</h3>
+          <canvas id="compareChart" height="100" aria-label="Grouped bar chart comparing gross cost, net funding gap, and total interest for both offers"></canvas>
+          <p id="compareChartFallback" class="hidden text-xs text-slate-400">Chart.js is unavailable offline; the offer metrics above remain available.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -143,6 +213,10 @@
     ];
 
     const valuesUSD = { income: 35000, tuition: 12000, living: 6000, scholarship: 2500 };
+    const compareValuesUSD = {
+      offerATuition: 12000, offerALiving: 14000, offerAScholarships: 5000, offerASalary: 62000,
+      offerBTuition: 38000, offerBLiving: 18000, offerBScholarships: 20000, offerBSalary: 76000
+    };
     const rangeBoundsUSD = {
       tuition: { min: 1000, max: 50000, step: 500 },
       living: { min: 1000, max: 25000, step: 500 },
@@ -150,9 +224,13 @@
     };
     let currency = "USD";
     let chart;
+    let compareChart;
     let lastResult = null;
+    let lastComparison = null;
     let backendUnavailable = false;
+    let compareBackendUnavailable = false;
     let updateTimer;
+    let compareUpdateTimer;
 
     function rateFor(code) {
       return code === "INR" ? USD_INR_RATE : 1;
@@ -193,6 +271,9 @@
         const input = document.getElementById(id);
         input.value = (valuesUSD[id] * factor).toFixed(0);
       }
+      for (const id of Object.keys(compareValuesUSD)) {
+        document.getElementById(id).value = (compareValuesUSD[id] * factor).toFixed(0);
+      }
       for (const [id, bounds] of Object.entries(rangeBoundsUSD)) {
         const input = document.getElementById(id);
         input.min = String(bounds.min * factor);
@@ -208,6 +289,7 @@
       document.getElementById("inrToggle").className = `px-3 py-2 text-sm ${currency === "INR" ? "bg-indigo-600" : "bg-slate-800"}`;
       updateSliderLabels();
       if (lastResult) renderResults(lastResult);
+      if (lastComparison) renderComparison(lastComparison);
     }
 
     function updateSliderLabels() {
@@ -220,6 +302,89 @@
       const value = Number(document.getElementById(id).value);
       if (Number.isFinite(value) && value >= 0) valuesUSD[id] = value / rateFor(currency);
       updateSliderLabels();
+    }
+
+    function captureOfferInput(id) {
+      const value = Number(document.getElementById(id).value);
+      if (Number.isFinite(value) && value >= 0) compareValuesUSD[id] = value / rateFor(currency);
+    }
+
+    function getComparePayload() {
+      return {
+        offer_a: {
+          college_name: document.getElementById("offerAName").value.trim(),
+          annual_tuition: compareValuesUSD.offerATuition,
+          annual_living: compareValuesUSD.offerALiving,
+          annual_scholarships: compareValuesUSD.offerAScholarships,
+          expected_starting_salary: compareValuesUSD.offerASalary
+        },
+        offer_b: {
+          college_name: document.getElementById("offerBName").value.trim(),
+          annual_tuition: compareValuesUSD.offerBTuition,
+          annual_living: compareValuesUSD.offerBLiving,
+          annual_scholarships: compareValuesUSD.offerBScholarships,
+          expected_starting_salary: compareValuesUSD.offerBSalary
+        },
+        degree_years: 4,
+        loan_interest_rate: 8.5,
+        loan_tenure_years: 7
+      };
+    }
+
+    function calculateOfferLocally(offer, payload) {
+      const grossCost = (offer.annual_tuition + offer.annual_living) * payload.degree_years;
+      const fundingGap = Math.max(0, grossCost - offer.annual_scholarships * payload.degree_years);
+      const monthlyRate = payload.loan_interest_rate / 100 / 12;
+      const months = payload.loan_tenure_years * 12;
+      const emi = fundingGap === 0
+        ? 0
+        : monthlyRate === 0
+          ? fundingGap / months
+          : fundingGap * (monthlyRate * (1 + monthlyRate) ** months) / ((1 + monthlyRate) ** months - 1);
+      const round2 = (value) => Math.round(value * 100) / 100;
+      return {
+        college_name: offer.college_name,
+        gross_total_cost: round2(grossCost),
+        net_funding_gap: round2(fundingGap),
+        monthly_emi: round2(emi),
+        total_interest_paid: round2(Math.max(0, emi * months - fundingGap)),
+        debt_to_income_ratio: offer.expected_starting_salary > 0
+          ? Math.round((emi * 12 / offer.expected_starting_salary) * 1000) / 10
+          : 0
+      };
+    }
+
+    function compareOffersLocally(payload) {
+      const offerA = calculateOfferLocally(payload.offer_a, payload);
+      const offerB = calculateOfferLocally(payload.offer_b, payload);
+      const gapFor = (offer) => Math.max(
+        0,
+        (offer.annual_tuition + offer.annual_living) * payload.degree_years
+          - offer.annual_scholarships * payload.degree_years
+      );
+      const emiFor = (gap) => {
+        const monthlyRate = payload.loan_interest_rate / 100 / 12;
+        const months = payload.loan_tenure_years * 12;
+        return gap === 0
+          ? 0
+          : monthlyRate === 0
+            ? gap / months
+            : gap * (monthlyRate * (1 + monthlyRate) ** months) / ((1 + monthlyRate) ** months - 1);
+      };
+      const netSavings = gapFor(payload.offer_b) - gapFor(payload.offer_a);
+      const emiSavings = emiFor(gapFor(payload.offer_b)) - emiFor(gapFor(payload.offer_a));
+      return {
+        offers: { A: offerA, B: offerB },
+        comparison: {
+          winner: netSavings > 0 ? "A" : netSavings < 0 ? "B" : "tie",
+          net_4_year_savings_a_vs_b: roundCurrency(netSavings),
+          monthly_emi_savings_a_vs_b: roundCurrency(emiSavings)
+        }
+      };
+    }
+
+    function roundCurrency(value) {
+      return Math.round(value * 100) / 100;
     }
 
     function getPayload() {
@@ -351,6 +516,14 @@
         }
       ];
       const canvas = document.getElementById("costChart");
+      const chartFallback = document.getElementById("costChartFallback");
+      if (typeof Chart === "undefined") {
+        canvas.classList.add("hidden");
+        chartFallback.classList.remove("hidden");
+        return;
+      }
+      canvas.classList.remove("hidden");
+      chartFallback.classList.add("hidden");
       if (chart) {
         chart.data.labels = f.yearly_breakdown.map((year) => year.year);
         chart.data.datasets = datasets;
@@ -368,6 +541,169 @@
           }
         });
       }
+    }
+
+    function renderOfferCard(elementId, label, offer) {
+      const card = document.getElementById(elementId);
+      card.replaceChildren();
+      const heading = document.createElement("h3");
+      heading.className = "font-semibold text-white mb-3";
+      heading.textContent = `${label}: ${offer.college_name}`;
+      card.append(heading);
+      [
+        ["4-Year Gross Cost", offer.gross_total_cost],
+        ["4-Year Net Funding Gap", offer.net_funding_gap],
+        ["Monthly Loan EMI", offer.monthly_emi],
+        ["Total Interest Paid", offer.total_interest_paid]
+      ].forEach(([name, value]) => {
+        const row = document.createElement("p");
+        row.className = "text-xs text-slate-400 mt-2";
+        const strong = document.createElement("strong");
+        strong.className = "text-slate-200";
+        strong.textContent = formatMoney(value, currency);
+        row.append(document.createTextNode(`${name}: `), strong);
+        card.append(row);
+      });
+      const ratio = document.createElement("p");
+      ratio.className = "text-xs text-slate-400 mt-2";
+      ratio.textContent = `Debt-to-Income Ratio: ${offer.debt_to_income_ratio}%`;
+      card.append(ratio);
+    }
+
+    function formatPreciseMoney(amount) {
+      const code = currency;
+      return new Intl.NumberFormat(code === "INR" ? "en-IN" : "en-US", {
+        style: "currency",
+        currency: code,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(amount * rateFor(code));
+    }
+
+    function renderComparison(result) {
+      lastComparison = result;
+      const { A: offerA, B: offerB } = result.offers;
+      const { winner, net_4_year_savings_a_vs_b: netSavings, monthly_emi_savings_a_vs_b: emiSavings } = result.comparison;
+      const badge = document.getElementById("comparisonBadge");
+      if (winner === "tie") {
+        badge.textContent = "These offers have the same estimated 4-year net funding gap and monthly loan EMI.";
+      } else {
+        const better = winner === "A" ? offerA : offerB;
+        const other = winner === "A" ? offerB : offerA;
+        badge.textContent = `${better.college_name} (Offer ${winner}) saves ${formatPreciseMoney(Math.abs(netSavings))} over 4 years and ${formatPreciseMoney(Math.abs(emiSavings))}/month in loan EMI versus ${other.college_name}.`;
+      }
+      renderOfferCard("offerAResults", "Offer A", offerA);
+      renderOfferCard("offerBResults", "Offer B", offerB);
+      document.getElementById("comparisonResults").classList.remove("hidden");
+
+      const canvas = document.getElementById("compareChart");
+      const fallback = document.getElementById("compareChartFallback");
+      if (typeof Chart === "undefined") {
+        canvas.classList.add("hidden");
+        fallback.classList.remove("hidden");
+        return;
+      }
+      canvas.classList.remove("hidden");
+      fallback.classList.add("hidden");
+      const datasets = [
+        {
+          label: `Offer A — ${offerA.college_name}`,
+          data: [offerA.gross_total_cost, offerA.net_funding_gap, offerA.total_interest_paid].map(usdToDisplay),
+          backgroundColor: "#6366f1"
+        },
+        {
+          label: `Offer B — ${offerB.college_name}`,
+          data: [offerB.gross_total_cost, offerB.net_funding_gap, offerB.total_interest_paid].map(usdToDisplay),
+          backgroundColor: "#10b981"
+        }
+      ];
+      const chartOptions = {
+        responsive: true,
+        scales: { y: { beginAtZero: true, ticks: { callback: (value) => formatDisplayedMoney(value, currency) } } },
+        plugins: {
+          tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ${formatDisplayedMoney(context.parsed.y, currency)}` } }
+        }
+      };
+      if (compareChart) {
+        compareChart.data.labels = ["4-Year Gross Cost", "4-Year Net Funding Gap", "Total Interest Paid"];
+        compareChart.data.datasets = datasets;
+        compareChart.options = chartOptions;
+        compareChart.update();
+      } else {
+        compareChart = new Chart(canvas, {
+          type: "bar",
+          data: {
+            labels: ["4-Year Gross Cost", "4-Year Net Funding Gap", "Total Interest Paid"],
+            datasets
+          },
+          options: chartOptions
+        });
+      }
+    }
+
+    async function runComparison() {
+      const payload = getComparePayload();
+      const numericValues = Object.values(compareValuesUSD);
+      if (!document.getElementById("compareForm").checkValidity() || !payload.offer_a.college_name || !payload.offer_b.college_name || numericValues.some((value) => !Number.isFinite(value) || value < 0)) {
+        document.getElementById("compareStatus").textContent = "Enter a college name and non-negative amounts for both offers.";
+        return;
+      }
+      if (compareBackendUnavailable || backendUnavailable) {
+        renderComparison(compareOffersLocally(payload));
+        document.getElementById("compareStatus").textContent = "Using browser comparison calculations.";
+        return;
+      }
+      document.getElementById("compareStatus").textContent = "Comparing offers…";
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch("/api/compare", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error(`Comparison API returned ${response.status}`);
+        renderComparison(await response.json());
+        document.getElementById("compareStatus").textContent = "Comparison complete.";
+      } catch (error) {
+        compareBackendUnavailable = true;
+        renderComparison(compareOffersLocally(payload));
+        document.getElementById("compareStatus").textContent = "API unavailable; using browser comparison calculations.";
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function scheduleComparison() {
+      clearTimeout(compareUpdateTimer);
+      compareUpdateTimer = setTimeout(runComparison, 300);
+    }
+
+    function loadSampleOffers(code) {
+      currency = code;
+      const factor = rateFor(code);
+      const sample = code === "INR"
+        ? {
+            offerAName: "Public / In-State University",
+            offerATuition: 250000, offerALiving: 150000, offerAScholarships: 100000, offerASalary: 800000,
+            offerBName: "Private / Out-of-State College",
+            offerBTuition: 650000, offerBLiving: 250000, offerBScholarships: 300000, offerBSalary: 1200000
+          }
+        : {
+            offerAName: "Public / In-State University",
+            offerATuition: 12000, offerALiving: 14000, offerAScholarships: 5000, offerASalary: 62000,
+            offerBName: "Private / Out-of-State College",
+            offerBTuition: 38000, offerBLiving: 18000, offerBScholarships: 20000, offerBSalary: 76000
+          };
+      document.getElementById("offerAName").value = sample.offerAName;
+      document.getElementById("offerBName").value = sample.offerBName;
+      for (const [id, value] of Object.entries(sample)) {
+        if (id.endsWith("Name")) continue;
+        compareValuesUSD[id] = value / factor;
+      }
+      updateInputCurrency();
+      runComparison();
     }
 
     async function runSimulation() {
@@ -407,6 +743,12 @@
       event.preventDefault();
       runSimulation();
     });
+    document.getElementById("compareForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      runComparison();
+    });
+    document.getElementById("sampleUsd").addEventListener("click", () => loadSampleOffers("USD"));
+    document.getElementById("sampleInr").addEventListener("click", () => loadSampleOffers("INR"));
     document.getElementById("usdToggle").addEventListener("click", () => {
       currency = "USD";
       updateInputCurrency();
@@ -426,6 +768,16 @@
         updateTimer = setTimeout(runSimulation, 350);
       });
     }
+    for (const id of Object.keys(compareValuesUSD)) {
+      const input = document.getElementById(id);
+      input.addEventListener("input", () => {
+        captureOfferInput(id);
+        scheduleComparison();
+      });
+    }
+    ["offerAName", "offerBName"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", scheduleComparison);
+    });
     ["country", "gender", "field", "gpa"].forEach((id) => {
       document.getElementById(id).addEventListener("change", () => {
         clearTimeout(updateTimer);
@@ -434,6 +786,7 @@
     });
     updateInputCurrency();
     runSimulation();
+    runComparison();
   </script>
 </body>
 </html>

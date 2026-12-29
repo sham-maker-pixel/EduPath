@@ -10,6 +10,7 @@ High school students often choose colleges and degrees based only on sticker tui
 - **True 4-Year Net Cost & Loan ROI Calculator:** Uses deterministic Python math to compute total degree cost, net funding gap, monthly loan EMI, and debt-to-income ratio without AI math hallucinations.
 - **Scholarship Eligibility Matcher:** Filters verified high-school-to-college scholarships by GPA, family income, and intended major.
 - **Interactive "What-If" Simulator:** Lets students adjust tuition, living costs, and scholarship sliders to see how extra aid lowers their debt burden in real time.
+- **Side-by-Side College Offer Comparator:** Compares two offers' four-year gross cost, net funding gap, loan EMI, interest, and debt-to-income ratio, with USD/INR display and offline browser calculations.
 - **AI Financial Aid Strategy:** Uses **Gemini 2.5 Flash** to generate practical, personalized action steps and scholarship essay tips.
 
 ## Tech Stack

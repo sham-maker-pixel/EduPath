@@ -1,5 +1,17 @@
 from typing import Dict, Any
 
+
+def _monthly_emi(principal: float, annual_interest_rate: float, tenure_years: int) -> float:
+    if principal == 0:
+        return 0.0
+    monthly_rate = (annual_interest_rate / 100.0) / 12.0
+    total_months = tenure_years * 12
+    if monthly_rate == 0:
+        return principal / total_months
+    factor = (1 + monthly_rate) ** total_months
+    return principal * (monthly_rate * factor) / (factor - 1)
+
+
 def calculate_education_plan(
     annual_tuition: float,
     annual_living: float,
@@ -23,20 +35,9 @@ def calculate_education_plan(
     total_aid_and_support = (annual_family_support + scholarship_amount) * degree_years
     net_funding_gap = max(0.0, gross_total_cost - total_aid_and_support)
 
-    # Monthly EMI calculation using standard reducing-balance formula
-    monthly_rate = (loan_interest_rate / 100.0) / 12.0
     total_months = loan_tenure_years * 12
-
-    if net_funding_gap == 0:
-        monthly_emi = 0.0
-        total_repayment = 0.0
-    elif monthly_rate == 0:
-        monthly_emi = net_funding_gap / total_months
-        total_repayment = net_funding_gap
-    else:
-        factor = (1 + monthly_rate) ** total_months
-        monthly_emi = net_funding_gap * (monthly_rate * factor) / (factor - 1)
-        total_repayment = monthly_emi * total_months
+    monthly_emi = _monthly_emi(net_funding_gap, loan_interest_rate, loan_tenure_years)
+    total_repayment = monthly_emi * total_months
 
     total_interest_paid = max(0.0, total_repayment - net_funding_gap)
     annual_emi = monthly_emi * 12
@@ -66,4 +67,50 @@ def calculate_education_plan(
             }
             for yr in range(1, degree_years + 1)
         ]
+    }
+
+
+def compare_offers(
+    offer_a: Dict[str, Any],
+    offer_b: Dict[str, Any],
+    degree_years: int = 4,
+    loan_interest_rate: float = 8.5,
+    loan_tenure_years: int = 7,
+) -> Dict[str, Any]:
+    """Compare two college offers using the same cost and loan assumptions."""
+    offers = {}
+    exact_gaps = {}
+    exact_emis = {}
+    for key, offer in (("A", offer_a), ("B", offer_b)):
+        exact_gross_cost = (offer["annual_tuition"] + offer["annual_living"]) * degree_years
+        exact_gaps[key] = max(0.0, exact_gross_cost - offer["annual_scholarships"] * degree_years)
+        exact_emis[key] = _monthly_emi(exact_gaps[key], loan_interest_rate, loan_tenure_years)
+        financials = calculate_education_plan(
+            annual_tuition=offer["annual_tuition"],
+            annual_living=offer["annual_living"],
+            annual_family_support=0,
+            scholarship_amount=offer["annual_scholarships"],
+            degree_years=degree_years,
+            loan_interest_rate=loan_interest_rate,
+            loan_tenure_years=loan_tenure_years,
+            expected_starting_salary=offer["expected_starting_salary"],
+        )
+        offers[key] = {"college_name": offer["college_name"], **financials}
+
+    savings_a_vs_b = exact_gaps["B"] - exact_gaps["A"]
+    emi_savings_a_vs_b = exact_emis["B"] - exact_emis["A"]
+    if savings_a_vs_b > 0:
+        winner = "A"
+    elif savings_a_vs_b < 0:
+        winner = "B"
+    else:
+        winner = "tie"
+
+    return {
+        "offers": offers,
+        "comparison": {
+            "winner": winner,
+            "net_4_year_savings_a_vs_b": round(savings_a_vs_b, 2),
+            "monthly_emi_savings_a_vs_b": round(emi_savings_a_vs_b, 2),
+        },
     }

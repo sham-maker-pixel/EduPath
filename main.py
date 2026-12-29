@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 from google import genai
-from finance_engine import calculate_education_plan
+from finance_engine import calculate_education_plan, compare_offers
 
 load_dotenv()
 app = FastAPI(title="EduPath - Student Education Finance Planner")
@@ -30,6 +30,22 @@ class PlanRequest(BaseModel):
     loan_interest_rate: float = Field(default=8.5, ge=0, le=50)
     loan_tenure_years: int = Field(default=7, ge=1, le=40)
     expected_starting_salary: float = Field(default=45000.0, ge=0)
+
+
+class CollegeOfferRequest(BaseModel):
+    college_name: str = Field(min_length=1, max_length=120)
+    annual_tuition: float = Field(ge=0)
+    annual_living: float = Field(ge=0)
+    annual_scholarships: float = Field(ge=0)
+    expected_starting_salary: float = Field(ge=0)
+
+
+class CompareOffersRequest(BaseModel):
+    offer_a: CollegeOfferRequest
+    offer_b: CollegeOfferRequest
+    degree_years: int = Field(default=4, ge=1, le=10)
+    loan_interest_rate: float = Field(default=8.5, ge=0, le=50)
+    loan_tenure_years: int = Field(default=7, ge=1, le=40)
 
 
 USD_INR_RATE = 83.5
@@ -107,3 +123,14 @@ def analyze_plan(req: PlanRequest):
         "matched_scholarships": matched,
         "ai_advice": ai_advice
     }
+
+
+@app.post("/api/compare")
+def compare_college_offers(req: CompareOffersRequest):
+    return compare_offers(
+        offer_a=req.offer_a.model_dump(),
+        offer_b=req.offer_b.model_dump(),
+        degree_years=req.degree_years,
+        loan_interest_rate=req.loan_interest_rate,
+        loan_tenure_years=req.loan_tenure_years,
+    )
